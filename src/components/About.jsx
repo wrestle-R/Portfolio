@@ -52,8 +52,7 @@ const About = () => {
     >
       <div className="relative z-10 mx-auto w-full max-w-4xl">
         <article data-portfolio-panel
-          className="hero-intro relative isolate overflow-hidden rounded-xl border p-5 md:p-6 transition-colors duration-300 ease-in-out hover:bg-muted/50"
-          style={{ backgroundColor: "oklch(var(--background))", borderColor: "oklch(var(--border))" }}
+          className="hero-intro relative isolate overflow-hidden py-5 md:py-6"
         >
           <div className="relative">
             {/* Arch Logo / details on top right */}

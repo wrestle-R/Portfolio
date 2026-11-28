@@ -29,11 +29,7 @@ const LatestBlog = () => {
           href={blogPostUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="block rounded-xl border p-4 md:p-6 w-full transition-colors duration-300 ease-in-out hover:bg-muted/50"
-          style={{
-            backgroundColor: "oklch(var(--background))",
-            borderColor: "oklch(var(--border))",
-          }}
+          className="block w-full pt-5 md:pt-6"
         >
           <article className="flex flex-col gap-4">
             <div className="mobile-blog-heading flex items-start justify-between gap-3 flex-wrap">

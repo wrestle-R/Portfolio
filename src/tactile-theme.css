@@ -1,77 +1,65 @@
-/* Multi Codex Ocean palette, shared with the Blog. Existing Portfolio consumers use
-   OKLCH channels, so keep that contract while sharing the material colors. */
-:root, :root[data-theme="light"] {
-  --background: 0.966939 0.005975 223.4561;
-  --foreground: 0.328785 0.035610 225.5211;
-  --primary: 0.478971 0.070328 222.5567;
+/* Slate palette shared with the blog. Portfolio tokens store OKLCH channels. */
+:root {
+  --background: 0.964435 0.001327 286.3751;
+  --foreground: 0.291727 0.008443 255.5684;
+  --primary: 0.479317 0.061566 240.6792;
   --primary-foreground: 1.000000 0.000000 89.8756;
-  --muted: 0.936712 0.011996 223.5283;
-  --muted-foreground: 0.536965 0.033040 227.5507;
-  --border: 0.907072 0.017124 225.2061;
-  --ring: 0.478971 0.070328 222.5567;
+  --muted: 0.930800 0.002902 264.5415;
+  --muted-foreground: 0.475533 0.013582 252.2042;
+  --border: 0.868777 0.006410 255.4794;
+  --ring: 0.479317 0.061566 240.6792;
 }
 :root[data-theme="dark"] {
-  --background: 0.143262 0.005654 246.4405;
-  --foreground: 0.933638 0.008428 236.5649;
-  --primary: 0.740233 0.071673 224.7537;
-  --primary-foreground: 0.219159 0.023192 238.4044;
-  --muted: 0.277623 0.010286 242.0639;
-  --muted-foreground: 0.725823 0.024076 237.7850;
-  --border: 0.313371 0.012233 243.2258;
-  --ring: 0.740233 0.071673 224.7537;
+  --background: 0.208789 0.004235 264.4766;
+  --foreground: 0.933826 0.002899 264.5415;
+  --primary: 0.726464 0.058072 240.5041;
+  --primary-foreground: 0.252481 0.020643 251.6360;
+  --muted: 0.270905 0.007065 248.0890;
+  --muted-foreground: 0.745774 0.011523 256.7092;
+  --border: 0.350419 0.010259 253.9690;
+  --ring: 0.726464 0.058072 240.5041;
 }
 
 :root {
   color-scheme: light;
   --sk-surface: #ffffff;
   --sk-surface-raised: #ffffff;
-  --sk-well: #eaf1f4;
-  --sk-edge: #d5e3e9;
+  --sk-well: #ebedef;
+  --sk-edge: oklch(var(--border));
   --sk-highlight: #ffffffc7;
-  --sk-base: #dce7ed;
-  --sk-shadow: #18384612;
+  --sk-base: #dfe1e4;
+  --sk-shadow: #00000012;
   --sk-paper-shadow: inset 0 1px 0 var(--sk-highlight), 0 2px 0 var(--sk-base), 0 3px 0 var(--sk-edge), 0 8px 16px -8px var(--sk-shadow);
-  --contribution-0: #e2ecf0;
-  --contribution-1: #c0d5df;
-  --contribution-2: #8cb5c6;
-  --contribution-3: #528da4;
-  --contribution-4: #28667a;
+  --contribution-0: #e1e4e7;
+  --contribution-1: #bdcbd6;
+  --contribution-2: #91a9bd;
+  --contribution-3: #6688a3;
+  --contribution-4: #3c627d;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --sk-surface: #141719;
-  --sk-surface-raised: #1a2024;
-  --sk-well: #101519;
-  --sk-edge: #2c3237;
+  --sk-surface: #202123;
+  --sk-surface-raised: #27292c;
+  --sk-well: #1c1d20;
   --sk-highlight: #ffffff12;
-  --sk-base: #040607;
+  --sk-base: #101113;
   --sk-shadow: #00000055;
-  --contribution-0: #24292d;
-  --contribution-1: #1c3643;
-  --contribution-2: #28596f;
-  --contribution-3: #4289a6;
-  --contribution-4: #78b5cd;
-}
-@theme inline {
-  --color-background: oklch(var(--background));
-  --color-foreground: oklch(var(--foreground));
-  --color-primary: oklch(var(--primary));
-  --color-primary-foreground: oklch(var(--primary-foreground));
-  --color-muted: oklch(var(--muted));
-  --color-muted-foreground: oklch(var(--muted-foreground));
-  --color-destructive: oklch(var(--destructive));
-  --color-border: oklch(var(--border));
-  --color-ring: oklch(var(--ring));
+  --contribution-0: #2a2d31;
+  --contribution-1: #324657;
+  --contribution-2: #48647c;
+  --contribution-3: #678ca8;
+  --contribution-4: #86acc8;
 }
 ::selection { background: oklch(var(--primary) / .22); color: oklch(var(--foreground)); }
 :focus-visible { outline: 2px solid oklch(var(--ring)); outline-offset: 4px; }
 .portfolio-skip-link { position: fixed; top: 12px; left: 12px; z-index: 100; padding: 12px 18px; border: 1px solid var(--sk-edge); border-radius: 6px; background: var(--sk-surface); color: oklch(var(--foreground)); transform: translateY(-160%); }
 .portfolio-skip-link:focus { transform: none; }
-[data-portfolio-panel], .experience-panel, .portfolio-resume article, .portfolio-home footer > div > div {
-  background-image: linear-gradient(145deg, var(--sk-surface-raised), var(--sk-surface));
-  box-shadow: var(--sk-paper-shadow);
+[data-portfolio-panel]:not(.hero-intro) { border-top: 1px solid var(--sk-edge); }
+a[data-portfolio-panel]:is(:hover, :focus-visible) h2 span {
+  color: oklch(var(--primary));
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-[data-portfolio-panel] { transition: border-color 180ms ease; }
 .portfolio-home h2 { font-size: clamp(20px, 2.3vw, 24px); font-weight: 650; letter-spacing: -.025em; }
 .portfolio-home p { text-wrap: pretty; }
 .hero-socials > a, .portfolio-resume .resume-actions > :is(a, button) {

@@ -82,7 +82,7 @@ export default function Achievements() {
   return (
     <section className="relative z-10 w-full px-4 pt-8 md:pt-10" id="achievements" style={{ backgroundColor: "transparent" }}>
       <div className="mx-auto w-full max-w-4xl">
-        <article data-portfolio-panel className="w-full overflow-hidden rounded-xl border p-5 md:p-6" style={{ backgroundColor: "oklch(var(--background))", borderColor: "oklch(var(--border))" }}>
+        <article data-portfolio-panel className="w-full overflow-hidden pt-5 md:pt-6">
           <div className="mb-5 flex items-center justify-between gap-3 border-b pb-3" style={{ borderColor: "oklch(var(--border))" }}>
             <h2 className="text-2xl font-bold" style={{ color: "oklch(var(--foreground))" }}>
               Achievements
@@ -93,9 +93,9 @@ export default function Achievements() {
           </div>
 
           {/* Desktop View grid */}
-          <div className="hidden md:grid grid-cols-2 gap-4">
+          <div className="hidden grid-cols-2 gap-8 md:grid">
             {achievementsData.map((achievement) => (
-              <div key={achievement.id} className="rounded-xl border p-4" style={{ borderColor: "oklch(var(--border))", backgroundColor: "oklch(var(--background) / 0.72)" }}>
+              <div key={achievement.id} className="min-w-0">
                 <div className="mb-3 flex items-center gap-2">
                   <span className="rounded-full border px-2.5 py-1 text-xs font-medium" style={{ borderColor: "oklch(var(--border))", color: "oklch(var(--foreground))" }}>
                     {achievement.type}
@@ -142,13 +142,13 @@ export default function Achievements() {
             onTouchStart={(event) => setTouchStart(event.touches[0].clientX)}
             onTouchEnd={handleTouchEnd}
           >
-            <div className="overflow-hidden rounded-xl border" style={{ borderColor: "oklch(var(--border))", backgroundColor: "oklch(var(--background) / 0.76)" }}>
+            <div className="overflow-hidden">
               <div
                 className="flex transition-transform duration-300 ease-out"
                 style={{ transform: `translateX(-${currentIndex * 100}%)` }}
               >
                 {achievementsData.map((achievement) => (
-                  <div key={achievement.id} className="w-full min-w-0 shrink-0 p-3">
+                  <div key={achievement.id} className="w-full min-w-0 shrink-0 p-0.5">
                     <div className="flex min-h-[360px] flex-col">
                       <div>
                         <div className="min-w-0">
