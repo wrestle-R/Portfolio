@@ -1,8 +1,10 @@
 .experience-panel {
   --experience-line: oklch(var(--border));
-  --experience-accent: oklch(var(--primary));
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--experience-line);
+  --experience-accent: #326298;
+  padding: 1.25rem;
+  border: 1px solid oklch(var(--border));
+  border-radius: 0.75rem;
+  background: oklch(var(--background));
   color: oklch(var(--foreground));
 }
 
@@ -64,6 +66,10 @@
 [data-theme="dark"] .experience-intern { color: #9bc1ef; background: rgb(98 143 205 / 12%); }
 [data-theme="dark"] .experience-technologies li:not([data-color="neutral"]) { color: oklch(0.8 0.1 var(--tag-hue)); background: oklch(0.7 0.1 var(--tag-hue) / 13%); border-color: oklch(0.7 0.1 var(--tag-hue) / 25%); }
 
+[data-theme="dark"] .experience-panel {
+  --experience-accent: #9bc1ef;
+}
+
 .experience-heading {
   display: flex;
   align-items: center;
@@ -122,7 +128,7 @@
 .experience-entry .experience-content { margin-left: 0.75rem; }
 
 @media (min-width: 640px) {
-  .experience-panel { padding-top: 1.5rem; }
+  .experience-panel { padding: 1.5rem; }
   .experience-content { grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.875rem 1.25rem; }
   .experience-name h4 { font-size: 1.125rem; }
 }

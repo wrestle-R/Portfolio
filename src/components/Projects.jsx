@@ -186,7 +186,8 @@ export default function Projects() {
     <section className="relative z-10 w-full px-4 pt-8 md:pt-10" id="projects" aria-labelledby="projects-heading">
       <div className="relative z-10 mx-auto w-full max-w-4xl">
         <article data-portfolio-panel
-          className="relative w-full overflow-hidden pt-5 md:pt-6"
+          className="relative w-full overflow-hidden rounded-xl border p-5 md:p-6 transition-colors duration-300 ease-in-out hover:bg-muted/50"
+          style={{ backgroundColor: "oklch(var(--background))", borderColor: "oklch(var(--border))" }}
         >
           <div className="projects-heading mb-5 flex items-start justify-between gap-3 border-b pb-3" style={{ borderColor: "oklch(var(--border))" }}>
             <div>

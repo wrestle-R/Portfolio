@@ -26,7 +26,8 @@ const Resume = () => {
         <div className="mx-auto w-full max-w-4xl space-y-8">
           <section>
             <article
-              className="py-5 md:py-6"
+              className="resume-title-card rounded-xl border p-5 transition-colors duration-300 ease-in-out hover:bg-muted/50 md:p-6"
+              style={{ backgroundColor: "oklch(var(--background))", borderColor: "oklch(var(--border))" }}
             >
               <div className="flex flex-col items-center gap-5">
                 <div className="font-mono text-sm">
@@ -79,7 +80,8 @@ const Resume = () => {
 
           <section>
             <article
-              className="border-t border-border"
+              className="overflow-hidden rounded-xl border transition-colors duration-300 ease-in-out hover:bg-muted/50"
+              style={{ backgroundColor: "oklch(var(--background))", borderColor: "oklch(var(--border))" }}
             >
               <div
                 className="flex flex-col gap-3 border-b p-5 md:flex-row md:items-center md:justify-between md:p-6"

@@ -60,7 +60,8 @@ const Github = () => {
     >
       <div className="max-w-4xl mx-auto relative z-10 w-full">
         <article data-portfolio-panel data-intro-pending={loading ? "" : undefined}
-          className="relative flex w-full flex-col items-center overflow-hidden pt-5 md:pt-6"
+          className="rounded-xl border p-5 md:p-6 w-full flex flex-col items-center relative overflow-hidden transition-colors duration-300 ease-in-out hover:bg-muted/50"
+          style={{ backgroundColor: "oklch(var(--background))", borderColor: "oklch(var(--border))" }}
         >
             <div className="grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 mb-4 md:mb-6 md:grid-cols-[auto_1fr_auto]">
               <h2 className="text-2xl font-bold" style={{ color: 'oklch(var(--foreground))' }}>
@@ -120,9 +121,11 @@ const Github = () => {
               <div className={`${ready ? 'hidden md:flex' : 'hidden'} items-center justify-end gap-2`}>
                 <span>Less</span>
                 <div className="flex gap-1 mx-1">
-                  {[0, 1, 2, 3, 4].map((level) => (
-                    <div key={level} className="w-3 h-3 rounded-[3px]" style={{ backgroundColor: `var(--contribution-${level})` }} />
-                  ))}
+                  <div className="w-3 h-3 rounded-[3px]" style={{ backgroundColor: 'oklch(var(--muted))' }}></div>
+                  <div className="w-3 h-3 rounded-[3px]" style={{ backgroundColor: 'oklch(0.65 0.05 0)', opacity: 0.4 }}></div>
+                  <div className="w-3 h-3 rounded-[3px]" style={{ backgroundColor: 'oklch(0.55 0.04 0)', opacity: 0.6 }}></div>
+                  <div className="w-3 h-3 rounded-[3px]" style={{ backgroundColor: 'oklch(0.45 0.03 0)', opacity: 0.8 }}></div>
+                  <div className="w-3 h-3 rounded-[3px]" style={{ backgroundColor: 'oklch(0.25 0.01 0)' }}></div>
                 </div>
                 <span>More</span>
               </div>

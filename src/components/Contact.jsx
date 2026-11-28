@@ -48,7 +48,7 @@ const Contact = () => {
   return (
     <section className="relative z-10 w-full px-4 pt-8 md:pt-10" id="contact" style={{ backgroundColor: "transparent" }}>
       <div className="mx-auto w-full max-w-4xl">
-        <article data-portfolio-panel className="w-full pt-5 md:pt-6">
+        <article data-portfolio-panel className="w-full rounded-xl border p-4 md:p-5 transition-colors duration-300 ease-in-out hover:bg-muted/50" style={{ backgroundColor: "oklch(var(--background))", borderColor: "oklch(var(--border))" }}>
           <div className="mb-3 border-b pb-2" style={{ borderColor: "oklch(var(--border))" }}>
             <h2 className="text-xl font-bold" style={{ color: "oklch(var(--foreground))" }}>Contact</h2>
           </div>
