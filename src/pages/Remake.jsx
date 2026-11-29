@@ -1,5 +1,5 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
-import {BookOpen, Code2, Github, Instagram, Moon, RotateCcw, Smartphone, Layers, Sun, Trophy} from 'lucide-react';
+import {BookOpen, Code2, Github, Instagram, Moon, Smartphone, Layers, Sun, Trophy} from 'lucide-react';
 import {useTheme} from '../context/ThemeContext';
 import {useNavigate} from 'react-router-dom';
 import {scrollToSection} from '../lib/section-scroll';
@@ -75,7 +75,6 @@ export default function Remake(){
   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();setExpandedImage(image);
  }
- function replay(){window.scrollTo({top:0,behavior:'instant'});if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){setRefresh('loading');setIntro(true)}}
  useLayoutEffect(()=>{
   if(!initialIntro.current)return;
   documentIntroPending=false;
@@ -110,7 +109,7 @@ export default function Remake(){
  <section className="nb-wins" id="wins"><div className="nb-section-top"><h2>Hackathons</h2><Trophy size={18}/></div><p className="nb-muted">More than 15 hackathons. 3 wins. A lot of very little sleep.</p><div className="nb-win-grid">{[['Coherence','ScreenSmart','Runner-up','Coherence.jpg'],['Certifiyo','Trippeer','Second runner-up','Certifiyo.jpg'],['Neural Nexus 2.0','Trekking platform','Second runner-up','Karjat.jpeg']].map(w=><a href={`/Projects/${w[3]}`} key={w[0]} target="_blank" rel="noreferrer" onClick={event=>expandImage(event,{src:`/Projects/${w[3]}`,alt:`${w[0]} certificate`,title:`${w[0]} · ${w[2]}`})} aria-label={`Expand ${w[0]} certificate`}><img loading="lazy" width="320" height="220" src={`/Projects/${w[3]}`} alt={`${w[0]} certificate`}/><span className="nb-tiny">{w[2]}</span><h3>{w[0]}</h3><span className="nb-muted">{w[1]}</span></a>)}</div></section>
  <LatestWriting/>
  <div className="nb-contact"><Contact/></div>
- </main><footer className="nb-footer"><span>running out of excuses ❤️</span><button onClick={replay}><RotateCcw size={12}/> replay intro</button><span>© {new Date().getFullYear()}</span></footer></div>
+ </main><footer className="nb-footer"><span>running out of excuses ❤️</span><span>© {new Date().getFullYear()}</span></footer></div>
 
  </div></div>
 }
