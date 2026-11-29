@@ -63,13 +63,13 @@ const Github = () => {
           className="rounded-xl border p-5 md:p-6 w-full flex flex-col items-center relative overflow-hidden transition-colors duration-300 ease-in-out hover:bg-muted/50"
           style={{ backgroundColor: "oklch(var(--background))", borderColor: "oklch(var(--border))" }}
         >
-            <div className="grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 mb-4 md:mb-6 md:grid-cols-[auto_1fr_auto]">
+            <div className="mb-4 flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 md:mb-6 md:grid md:grid-cols-[auto_1fr_auto] md:gap-3">
               <h2 className="text-2xl font-bold" style={{ color: 'oklch(var(--foreground))' }}>
                 GitHub
               </h2>
-              <div className="min-h-9 flex items-center justify-end md:justify-start">
+              <div className="flex min-w-0 items-center md:min-h-9">
                 {ready ? (
-                  <Motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={transition} className="whitespace-nowrap text-xs md:text-sm font-mono border px-3 py-1.5 rounded-full" style={{ borderColor: 'oklch(var(--border))', color: 'oklch(var(--muted-foreground))' }}>
+                  <Motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={transition} className="wrap-anywhere rounded-full border px-3 py-1.5 font-mono text-xs md:text-sm" style={{ borderColor: 'oklch(var(--border))', color: 'oklch(var(--muted-foreground))' }}>
                     {totalContributions.toLocaleString()} contributions
                   </Motion.span>
                 ) : loading ? <span aria-hidden="true" className="github-loading-placeholder animate-pulse h-8 w-36 rounded-full" style={{ backgroundColor: 'oklch(var(--muted))' }} /> : null}

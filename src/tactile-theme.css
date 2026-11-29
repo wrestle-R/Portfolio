@@ -80,9 +80,9 @@
 .contact-message-row textarea { min-height: 68px; }
 .contact-message-row .contact-send-sticker { align-self: center; }
 @media (max-width: 479px) {
-  .contact-message-row { grid-template-columns: minmax(0, 1fr) 84px; gap: 12px; }
-  .contact-message-row .contact-send-sticker, .contact-message-row .send-message-sticker { width: 84px; }
-  .contact-message-row textarea { font-size: 16px; min-height: 92px; }
+  .contact-message-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .contact-message-row textarea { min-height: 6rem; }
+  .contact-message-row .contact-send-sticker { justify-self: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   .portfolio-home *, .portfolio-home *::before { animation-duration: .01ms !important; transition-duration: .01ms !important; }

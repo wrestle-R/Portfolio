@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Download, ExternalLink, FileImage, FileText } from "lucide-react";
 import Footer from "../components/Footer";
 import StickerNavigation from "../components/StickerNavigation";
@@ -8,6 +8,12 @@ const resumeImage = "/Resume/Resume.jpg";
 
 const Resume = () => {
   const [imageFailed, setImageFailed] = useState(false);
+  const imageRef = useRef(null);
+
+  useEffect(() => {
+    const image = imageRef.current;
+    if (image?.complete && image.naturalWidth === 0) setImageFailed(true);
+  }, []);
 
   const downloadResume = (format) => {
     const link = document.createElement("a");
@@ -52,7 +58,7 @@ const Resume = () => {
                   style={{ backgroundColor: "oklch(var(--primary))", color: "oklch(var(--primary-foreground))" }}
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
-                  PDF
+                  Download PDF
                 </button>
                 <button
                   type="button"
@@ -62,7 +68,7 @@ const Resume = () => {
                   style={{ borderColor: "oklch(var(--border))", color: "oklch(var(--muted-foreground))" }}
                 >
                   <FileImage className="h-4 w-4" aria-hidden="true" />
-                  Image
+                  Download image
                 </button>
                 <a
                   href={resumePdf}
@@ -72,7 +78,7 @@ const Resume = () => {
                   style={{ borderColor: "oklch(var(--border))", color: "oklch(var(--muted-foreground))" }}
                 >
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                  Open
+                  Open PDF
                 </a>
               </div>
             </article>
@@ -116,6 +122,7 @@ const Resume = () => {
                     </div>
                   ) : (
                     <img
+                      ref={imageRef}
                       src={resumeImage}
                       width="1275"
                       height="1650"

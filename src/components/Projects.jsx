@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState, useSyncExternalStore } from "react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useTheme } from "../context/ThemeContext"
 
 // Previous project entries preserved for future use.
@@ -147,11 +148,23 @@ const projectsData = [
   },
 ]
 
-function ProjectShowcase({ project, theme, selected }) {
+const mobileGalleryQuery = "(max-width: 767px)"
+
+function subscribeToGalleryLayout(onChange) {
+  const media = window.matchMedia(mobileGalleryQuery)
+  media.addEventListener("change", onChange)
+  return () => media.removeEventListener("change", onChange)
+}
+
+function isMobileGallery() {
+  return window.matchMedia(mobileGalleryQuery).matches
+}
+
+function ProjectShowcase({ project, theme, selected, inactive }) {
   const image = theme === "dark" ? project.imageDark : project.imageLight
 
   return (
-    <article className="project-showcase" data-selected={selected} aria-label={project.name}>
+    <article className="project-showcase" data-selected={selected} aria-label={project.name} inert={inactive}>
       <div className="project-copy">
         <h3>{project.name}</h3>
         <p className="project-description">{project.description}</p>
@@ -160,10 +173,10 @@ function ProjectShowcase({ project, theme, selected }) {
         </ul>
         <div className="project-actions">
           <a className="project-primary-action" href={project.url} target="_blank" rel="noopener noreferrer">
-            {project.primaryLabel || "Live Demo"} <span aria-hidden="true">↗</span>
+            {project.primaryLabel || "Live Demo"}
           </a>
           <a className="project-code-action" href={project.github} target="_blank" rel="noopener noreferrer">
-            View Code <span aria-hidden="true">↗</span>
+            View Code
           </a>
         </div>
       </div>
@@ -180,7 +193,22 @@ function ProjectShowcase({ project, theme, selected }) {
 
 export default function Projects() {
   const [activeProjectId, setActiveProjectId] = useState(projectsData[0].id)
+  const [slide, setSlide] = useState(0)
+  const mobileGallery = useSyncExternalStore(subscribeToGalleryLayout, isMobileGallery, () => false)
+  const galleryRef = useRef(null)
   const { theme } = useTheme()
+
+  function syncSlide({ currentTarget: gallery }) {
+    if (gallery.clientWidth > 0) {
+      const index = Math.round(gallery.scrollLeft / gallery.clientWidth)
+      setSlide(Math.max(0, Math.min(projectsData.length - 1, index)))
+    }
+  }
+
+  function moveSlide(direction) {
+    const gallery = galleryRef.current
+    gallery.scrollTo({ left: (slide + direction) * gallery.clientWidth })
+  }
 
   return (
     <section className="relative z-10 w-full px-4 pt-8 md:pt-10" id="projects" aria-labelledby="projects-heading">
@@ -189,7 +217,7 @@ export default function Projects() {
           className="relative w-full overflow-hidden rounded-xl border p-5 md:p-6 transition-colors duration-300 ease-in-out hover:bg-muted/50"
           style={{ backgroundColor: "oklch(var(--background))", borderColor: "oklch(var(--border))" }}
         >
-          <div className="projects-heading mb-5 flex items-start justify-between gap-3 border-b pb-3" style={{ borderColor: "oklch(var(--border))" }}>
+          <div className="projects-heading mb-5 flex items-center justify-between gap-3 border-b pb-3" style={{ borderColor: "oklch(var(--border))" }}>
             <div>
               <h2 id="projects-heading" className="text-2xl font-bold" style={{ color: "oklch(var(--foreground))" }}>
                 Projects
@@ -214,10 +242,28 @@ export default function Projects() {
             ))}
           </div>
 
-          <div className="project-gallery">
-            {projectsData.map((project) => (
-              <ProjectShowcase key={project.id} project={project} theme={theme} selected={activeProjectId === project.id} />
+          <div className="project-gallery" id="project-gallery" ref={galleryRef} onScroll={syncSlide}>
+            {projectsData.map((project, index) => (
+              <ProjectShowcase
+                key={project.id}
+                project={project}
+                theme={theme}
+                selected={activeProjectId === project.id}
+                inactive={mobileGallery && index !== slide}
+              />
             ))}
+          </div>
+
+          <div className="project-pager" role="group" aria-label="Browse projects">
+            <button type="button" aria-label="Previous project" aria-controls="project-gallery" disabled={slide === 0} onClick={() => moveSlide(-1)}>
+              <ChevronLeft size={18} aria-hidden="true" />
+            </button>
+            <span role="status" aria-label={`Project ${slide + 1} of ${projectsData.length}`}>
+              {slide + 1} / {projectsData.length}
+            </span>
+            <button type="button" aria-label="Next project" aria-controls="project-gallery" disabled={slide === projectsData.length - 1} onClick={() => moveSlide(1)}>
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
           </div>
         </article>
       </div>

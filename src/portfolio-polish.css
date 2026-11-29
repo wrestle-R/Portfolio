@@ -32,6 +32,7 @@
 .project-preview-dots { display: flex; gap: 4px; }
 .project-preview-dots i { width: 5px; height: 5px; border: 1px solid oklch(var(--muted-foreground) / .5); border-radius: 50%; }
 .project-preview img { display: block; width: 100%; height: auto; aspect-ratio: 1332 / 768; object-fit: contain; }
+.project-pager { display: none; }
 @keyframes project-arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 @media (min-width: 768px) {
   .project-showcase[data-selected='false'] { display: none; }
@@ -39,37 +40,65 @@
 }
 @media (max-width: 767px) {
   .hero-socials > a[href^="mailto:"] { margin-right: 0; }
+  .portfolio-home .projects-heading { margin-bottom: 12px; padding-bottom: 8px; }
+  .projects-heading > .mobile-sticker-slot { flex-basis: 44px; width: 44px; height: 44px; }
+  .portfolio-sticker-navigation [data-sticker-id='constellation'] { --sticker-size: 44px; }
+  .portfolio-sticker-navigation [data-sticker-id='constellation'] img { height: 44px; }
+  .project-count { margin-top: 2px; }
   .project-gallery {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: 86%;
-    gap: 12px;
+    grid-auto-columns: 100%;
     overflow-x: auto;
     overscroll-behavior-inline: contain;
     scroll-snap-type: inline mandatory;
-    scrollbar-width: thin;
-    scrollbar-color: oklch(var(--muted-foreground) / .55) transparent;
-    padding-bottom: 10px;
+    scrollbar-width: none;
   }
   .project-showcase {
-    grid-template-rows: auto 1fr;
-    align-items: stretch;
-    gap: 14px;
+    align-content: start;
+    gap: 12px;
     min-width: 0;
     padding: 12px;
     border: 1px solid var(--sk-edge);
     border-radius: 12px;
     background: oklch(var(--background));
     scroll-snap-align: start;
+    scroll-snap-stop: always;
     animation: none;
   }
-  .project-showcase:last-child { scroll-snap-align: end; }
   .project-preview { grid-row: 1; }
-  .project-copy { display: flex; flex-direction: column; }
-  .project-copy h3 { font-size: 20px; }
-  .project-description { margin-top: 8px; }
-  .project-technologies { margin: 12px 0 14px; }
-  .project-actions { margin-top: auto; gap: 6px 12px; }
+  .project-preview-bar { display: none; }
+  .project-copy h3 { font-size: 1.375rem; }
+  .project-description { max-width: none; margin-top: 5px; font-size: 0.875rem; line-height: 1.5; }
+  .project-technologies { margin: 8px 0 0; gap: 4px 10px; font-size: 0.6875rem; }
+  .project-actions { margin-top: 10px; gap: 4px 12px; }
+  .project-actions a { font-size: 0.75rem; }
+
+  .project-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.875rem;
+    margin-top: 6px;
+    color: oklch(var(--muted-foreground));
+    font: 0.75rem/1.25 ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .project-pager button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--sk-edge);
+    border-radius: 50%;
+    color: oklch(var(--foreground));
+    background: var(--sk-well);
+    cursor: pointer;
+  }
+  .project-pager button:disabled { opacity: 0.45; cursor: default; }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .project-gallery { scroll-behavior: smooth; }
 }
 @media (prefers-reduced-motion: reduce) {
   .project-showcase { animation: none; }

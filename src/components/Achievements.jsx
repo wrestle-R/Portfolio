@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 
 const achievementsData = [
@@ -41,9 +41,19 @@ const achievementsData = [
 ]
 
 export default function Achievements() {
-  const [selectedImage, setSelectedImage] = useState(null)
+  const [selectedCertificate, setSelectedCertificate] = useState(null)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [touchStart, setTouchStart] = useState(null)
+
+  const dialogRef = useRef(null)
+  const certificateTrigger = useRef(null)
+
+  const openCertificate = (event, achievement) => {
+    certificateTrigger.current = event.currentTarget
+    setSelectedCertificate(achievement)
+  }
+
+  const closeCertificate = () => setSelectedCertificate(null)
 
   const handleNext = () => {
     setCurrentIndex((prevIndex) => (prevIndex + 1) % achievementsData.length)
@@ -66,28 +76,34 @@ export default function Achievements() {
   }
 
   useEffect(() => {
-    if (!selectedImage) return
+    if (!selectedCertificate) return
+
+    const dialog = dialogRef.current
+    const trigger = certificateTrigger.current
 
     const previousBodyOverflow = document.body.style.overflow
     const previousDocumentOverflow = document.documentElement.style.overflow
     document.body.style.overflow = "hidden"
     document.documentElement.style.overflow = "hidden"
+    dialog.showModal()
 
     return () => {
+      dialog.close()
       document.body.style.overflow = previousBodyOverflow
       document.documentElement.style.overflow = previousDocumentOverflow
+      trigger?.focus({ preventScroll: true })
     }
-  }, [selectedImage])
+  }, [selectedCertificate])
 
   return (
-    <section className="relative z-10 w-full px-4 pt-8 md:pt-10" id="achievements" style={{ backgroundColor: "transparent" }}>
+    <section className="relative z-10 w-full px-[16px] pt-8 md:px-4 md:pt-10" id="achievements" style={{ backgroundColor: "transparent" }}>
       <div className="mx-auto w-full max-w-4xl">
         <article data-portfolio-panel className="w-full overflow-hidden rounded-xl border p-5 md:p-6" style={{ backgroundColor: "oklch(var(--background))", borderColor: "oklch(var(--border))" }}>
           <div className="mb-5 flex items-center justify-between gap-3 border-b pb-3" style={{ borderColor: "oklch(var(--border))" }}>
             <h2 className="text-2xl font-bold" style={{ color: "oklch(var(--foreground))" }}>
               Achievements
             </h2>
-            <span className="rounded-full border px-3 py-1.5 text-xs font-mono md:hidden" style={{ borderColor: "oklch(var(--border))", color: "oklch(var(--muted-foreground))" }}>
+            <span role="status" aria-label={`Achievement ${currentIndex + 1} of ${achievementsData.length}`} className="shrink-0 rounded-full border px-3 py-1.5 text-xs font-mono md:hidden" style={{ borderColor: "oklch(var(--border))", color: "oklch(var(--muted-foreground))" }}>
               {currentIndex + 1}/{achievementsData.length}
             </span>
           </div>
@@ -119,7 +135,7 @@ export default function Achievements() {
                 </div>
 
                 <button
-                  onClick={() => setSelectedImage(achievement.image)}
+                  onClick={(event) => openCertificate(event, achievement)}
                   className="group mt-4 w-full overflow-hidden rounded-lg border"
                   style={{ borderColor: "oklch(var(--border))", backgroundColor: "oklch(var(--muted) / 0.35)" }}
                 >
@@ -147,15 +163,15 @@ export default function Achievements() {
                 className="flex transition-transform duration-300 ease-out"
                 style={{ transform: `translateX(-${currentIndex * 100}%)` }}
               >
-                {achievementsData.map((achievement) => (
-                  <div key={achievement.id} className="w-full min-w-0 shrink-0 p-3">
+                {achievementsData.map((achievement, index) => (
+                  <div key={achievement.id} inert={index !== currentIndex} className="w-full min-w-0 shrink-0 p-[12px]">
                     <div className="flex min-h-[360px] flex-col">
                       <div>
                         <div className="min-w-0">
                           <span className="inline-flex rounded-full border px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.08em]" style={{ borderColor: "oklch(var(--border))", color: "oklch(var(--muted-foreground))" }}>
                             {achievement.type}
                           </span>
-                          <h3 className="mt-3 text-xl font-bold leading-tight" style={{ color: "oklch(var(--foreground))" }}>
+                          <h3 className="mt-3 text-xl font-bold leading-tight wrap-anywhere" style={{ color: "oklch(var(--foreground))" }}>
                             {achievement.title}
                           </h3>
                           <p className="mt-1 text-sm font-semibold" style={{ color: "oklch(var(--foreground))" }}>
@@ -173,7 +189,7 @@ export default function Achievements() {
                       </div>
 
                       <button
-                        onClick={() => setSelectedImage(achievement.image)}
+                        onClick={(event) => openCertificate(event, achievement)}
                         className="group mt-4 flex min-w-0 flex-1 items-center justify-center overflow-hidden rounded-lg border p-2"
                         style={{ borderColor: "oklch(var(--border))", backgroundColor: "oklch(var(--muted) / 0.18)" }}
                         aria-label={`Open ${achievement.title} certificate`}
@@ -193,33 +209,31 @@ export default function Achievements() {
               </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-3" aria-label="Achievement navigation">
+            <div className="mt-4 flex items-center justify-center gap-1 max-[374px]:gap-0 max-[374px]:pr-[24px]" role="group" aria-label="Achievement navigation">
               <button
                 onClick={handlePrev}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors active:scale-95"
+                className="flex size-[44px] shrink-0 items-center justify-center rounded-full border transition-colors active:scale-95"
                 style={{ borderColor: "oklch(var(--border))", color: "oklch(var(--foreground))", backgroundColor: "oklch(var(--background))" }}
                 aria-label="Previous achievement"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
-              <div className="flex items-center gap-2" aria-label="Achievement slides">
+              <div className="flex items-center" role="group" aria-label="Achievement slides">
                 {achievementsData.map((achievement, index) => (
                   <button
                     key={achievement.id}
                     onClick={() => setCurrentIndex(index)}
-                    className="h-2 rounded-full transition-all duration-200"
-                    style={{
-                      width: currentIndex === index ? "1.5rem" : "0.5rem",
-                      backgroundColor: currentIndex === index ? "oklch(var(--foreground))" : "oklch(var(--border))",
-                    }}
+                    className="grid size-[44px] shrink-0 place-items-center rounded-full"
                     aria-label={`Show achievement ${index + 1}`}
                     aria-current={currentIndex === index ? "true" : undefined}
-                  />
+                  >
+                    <span aria-hidden="true" className={`h-[8px] rounded-full ${currentIndex === index ? "w-[20px] bg-foreground" : "w-[8px] bg-muted-foreground"}`} />
+                  </button>
                 ))}
               </div>
               <button
                 onClick={handleNext}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors active:scale-95"
+                className="flex size-[44px] shrink-0 items-center justify-center rounded-full border transition-colors active:scale-95"
                 style={{ borderColor: "oklch(var(--foreground))", color: "oklch(var(--primary-foreground))", backgroundColor: "oklch(var(--primary))" }}
                 aria-label="Next achievement"
               >
@@ -229,24 +243,37 @@ export default function Achievements() {
           </div>
         </article>
 
-        {selectedImage && (
-          <div className="fixed inset-0 z-[99999] flex items-center justify-center overflow-hidden bg-black/85 p-2 sm:p-4" onClick={() => setSelectedImage(null)}>
-            <button
-              onClick={() => setSelectedImage(null)}
-              className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border bg-black/60 text-white transition-colors hover:bg-black sm:right-4 sm:top-4 sm:h-10 sm:w-10"
-              style={{ borderColor: "oklch(var(--border))" }}
-              aria-label="Close certificate preview"
+        {selectedCertificate && (
+          <dialog
+            ref={dialogRef}
+            aria-label={`${selectedCertificate.title} certificate`}
+            className="fixed inset-0 m-0 h-[100dvh] w-full max-h-none max-w-none overflow-hidden bg-transparent p-0 backdrop:bg-black/85"
+            onCancel={(event) => {
+              event.preventDefault()
+              closeCertificate()
+            }}
+          >
+            <div
+              className="flex size-full items-center justify-center px-3 pb-3 pt-16 sm:px-4"
+              onClick={(event) => {
+                if (event.target === event.currentTarget) closeCertificate()
+              }}
             >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
-            <img
-              src={selectedImage}
-              alt="Certificate"
-              className="h-auto max-h-[calc(100dvh-1rem)] w-auto max-w-[calc(100vw-1rem)] rounded-lg border bg-white object-contain sm:max-h-[calc(100dvh-2rem)] sm:max-w-[calc(100vw-2rem)]"
-              style={{ borderColor: "oklch(var(--border))" }}
-              onClick={(event) => event.stopPropagation()}
-            />
-          </div>
+              <button
+                type="button"
+                onClick={closeCertificate}
+                className="absolute right-3 top-3 flex size-[44px] items-center justify-center rounded-full border border-white/50 bg-black/75 text-white transition-colors hover:bg-black focus-visible:outline-white"
+                aria-label="Close certificate preview"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <img
+                src={selectedCertificate.image}
+                alt={`${selectedCertificate.title} certificate`}
+                className="h-auto max-h-full w-auto max-w-full rounded-lg border bg-white object-contain"
+              />
+            </div>
+          </dialog>
         )}
       </div>
     </section>

@@ -62,10 +62,10 @@ const Contact = () => {
               </div>
             </div>
 
-            <form id="contact-form" onSubmit={handleSubmit} className="grid gap-2 md:col-span-3" aria-label="Send me a message">
+            <form id="contact-form" onSubmit={handleSubmit} className="grid gap-3 md:col-span-3" aria-label="Send me a message">
               <div className="grid gap-2 min-[480px]:grid-cols-2">
                 <div>
-                  <label className="sr-only" htmlFor="contact-name">Your name</label>
+                  <label className="mb-1 block text-sm font-medium" htmlFor="contact-name">Your name</label>
                   <input
                     id="contact-name"
                     type="text"
@@ -74,13 +74,12 @@ const Contact = () => {
                     value={formData.name}
                     onChange={handleInputChange}
                     required
-                    className="h-11 w-full rounded-lg border px-3 py-2 text-base sm:text-sm"
+                    className="min-h-11 w-full rounded-lg border px-3 py-2 text-base sm:text-sm"
                     style={{ backgroundColor: "oklch(var(--background) / 0.8)", borderColor: "oklch(var(--border))", color: "oklch(var(--foreground))" }}
-                    placeholder="Your name"
                   />
                 </div>
                 <div>
-                  <label className="sr-only" htmlFor="contact-email">Email address</label>
+                  <label className="mb-1 block text-sm font-medium" htmlFor="contact-email">Email address</label>
                   <input
                     id="contact-email"
                     type="email"
@@ -89,39 +88,41 @@ const Contact = () => {
                     value={formData.email}
                     onChange={handleInputChange}
                     required
-                    className="h-11 w-full rounded-lg border px-3 py-2 text-base sm:text-sm"
+                    className="min-h-11 w-full rounded-lg border px-3 py-2 text-base sm:text-sm"
                     style={{ backgroundColor: "oklch(var(--background) / 0.8)", borderColor: "oklch(var(--border))", color: "oklch(var(--foreground))" }}
                     placeholder="your@email.com"
                   />
                 </div>
               </div>
               <div className="contact-message-row">
-              <label className="sr-only" htmlFor="contact-message">Your message</label>
-              <textarea
-                id="contact-message"
-                name="message"
-                value={formData.message}
-                onChange={handleInputChange}
-                required
-                rows={2}
-                className="min-h-[72px] w-full resize-y rounded-lg border px-3 py-2 text-base sm:text-sm"
-                style={{ backgroundColor: "oklch(var(--background) / 0.8)", borderColor: "oklch(var(--border))", color: "oklch(var(--foreground))" }}
-                placeholder="What did you have in mind?"
-              />
-              <div className="sticker-inline contact-send-sticker" data-sticker-inline data-sticker-id="send-message">
-                <button
-                  type="submit"
-                  form="contact-form"
-                  disabled={!interactive || isSubmitting}
-                  className="send-message-sticker"
-                  aria-label="Send message"
-                  aria-describedby="contact-send-help"
-                  aria-busy={isSubmitting}
-                >
-                  <svg className="send-message-sticker__icon" viewBox="0 0 32 26" fill="none" aria-hidden="true"><path d="m3 11 26-8-8 21-6-9-12-4Z" fill="#deedf3" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="m15 15 14-12M15 15l-1 6 4-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  <span>{isSubmitting ? "Sending..." : "Send message"}</span>
-                </button>
-              </div>
+                <div className="min-w-0">
+                  <label className="mb-1 block text-sm font-medium" htmlFor="contact-message">Your message</label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    value={formData.message}
+                    onChange={handleInputChange}
+                    required
+                    rows={2}
+                    className="min-h-[72px] w-full resize-y rounded-lg border px-3 py-2 text-base sm:text-sm"
+                    style={{ backgroundColor: "oklch(var(--background) / 0.8)", borderColor: "oklch(var(--border))", color: "oklch(var(--foreground))" }}
+                    placeholder="What did you have in mind?"
+                  />
+                </div>
+                <div className="sticker-inline contact-send-sticker" data-sticker-inline data-sticker-id="send-message">
+                  <button
+                    type="submit"
+                    form="contact-form"
+                    disabled={!interactive || isSubmitting}
+                    className="send-message-sticker"
+                    aria-label="Send message"
+                    aria-describedby="contact-send-help"
+                    aria-busy={isSubmitting}
+                  >
+                    <svg className="send-message-sticker__icon" viewBox="0 0 32 26" fill="none" aria-hidden="true"><path d="m3 11 26-8-8 21-6-9-12-4Z" fill="#deedf3" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="m15 15 14-12M15 15l-1 6 4-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    <span>{isSubmitting ? "Sending..." : "Send message"}</span>
+                  </button>
+                </div>
               </div>
               <span className="sr-only" id="contact-send-help">Press and hold to move this sticker on a phone. Tap or press Enter to send your message.</span>
               <noscript><p className="text-sm">You can reach me at <a href="mailto:russeldanielpaul@gmail.com" className="underline">russeldanielpaul@gmail.com</a>.</p></noscript>
