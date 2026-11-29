@@ -5,7 +5,7 @@
 
 /* Contribution details stay outside the clipped cell grid. */
 .nb-calendar-wrap{position:relative}
-.nb-calendar>span{cursor:help}
+.nb-calendar>span{cursor:default}
 .nb-calendar>span:is(:hover,:focus-visible){outline:2px solid var(--nb-ink);outline-offset:-2px}
 .nb-calendar-tooltip{position:absolute;z-index:20;pointer-events:none;transform:translate(-50%,-100%);width:210px;padding:10px 14px;border:1px solid var(--nb-line);border-radius:8px;background:var(--nb-surface);color:var(--nb-ink);box-shadow:0 4px 18px #0002;text-align:center;font:11px/1.5 Inter,Arial,sans-serif}
 .nb-calendar-tooltip strong,.nb-calendar-tooltip span{display:block}
