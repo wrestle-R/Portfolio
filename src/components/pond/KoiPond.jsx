@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { schedulePondStart } from './pond-start';
 import { createPondScene } from './pond-scene';
 import './koi-pond.css';
 
@@ -7,14 +8,17 @@ export default function KoiPond() {
 
   useEffect(() => {
     let disposed = false;
+    let cancelStart = () => {};
     const image = new Image();
     image.src = '/pond/claude-koi.png';
     void image.decode().then(() => {
       if (!disposed) {
-        scene.current = createPondScene(pond.current, image);
+        cancelStart = schedulePondStart(pond.current, () => {
+          if (!disposed) scene.current = createPondScene(pond.current, image);
+        });
       }
     }).catch(() => { /* Leave the notebook's original dots if the image fails. */ });
-    return () => { disposed = true; scene.current?.destroy(); scene.current = null; };
+    return () => { disposed = true; cancelStart(); scene.current?.destroy(); scene.current = null; };
   }, []);
 
   return <div ref={pond} className="portfolio-pond" aria-hidden="true">

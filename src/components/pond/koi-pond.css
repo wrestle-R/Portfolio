@@ -7,3 +7,5 @@
 .pond-fish { display: block; width: 160px; height: 88px; }
 /* The soft halo follows the letters themselves, without rectangular glass panels. */
 .pond-text-clear { text-shadow: 0 0 2px var(--nb-bg), 0 0 3px var(--nb-bg); }
+
+.portfolio-pond:not([data-ready='true']) { visibility: hidden; }
