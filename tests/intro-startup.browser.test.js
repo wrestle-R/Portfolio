@@ -114,3 +114,22 @@ test('a failed app bundle releases the gate and exposes the static portfolio', a
     assert.equal(await page.locator('html[data-intro-pending]').count(), 0);
   } finally { await context.close(); }
 });
+
+test('a background arrival waits for the tab to become visible before starting', async () => {
+  const context = await browser.newContext();
+  await context.addInitScript(() => {
+    window.testTabHidden = true;
+    Object.defineProperty(document, 'hidden', { get: () => window.testTabHidden });
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto(origin, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(3400);
+    assert.equal(await contentVisibility(page), 'hidden', 'a background arrival must not consume the intro before it is seen');
+    await page.evaluate(() => { window.testTabHidden = false; document.dispatchEvent(new Event('visibilitychange')); });
+    await page.waitForSelector('.portfolio-intro');
+    assert.equal(await page.locator('.portfolio-intro').getAttribute('data-phase'), 'name');
+    await page.waitForSelector('.portfolio-intro', { state: 'detached' });
+    assert.equal(await contentVisibility(page), 'visible');
+  } finally { await context.close(); }
+});

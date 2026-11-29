@@ -44,6 +44,7 @@ export default function Remake(){
   navigate(hash,{preventScrollReset:true});
   cancelScroll.current=scrollToSection(target);
  }
+ const initialIntro=useRef(documentIntroPending);
  const [intro,setIntro]=useState(false);
  const [refresh,setRefresh]=useState('done');
  const [projectPage,setProjectPage]=useState(0);
@@ -75,7 +76,22 @@ export default function Remake(){
   event.preventDefault();setExpandedImage(image);
  }
  function replay(){window.scrollTo({top:0,behavior:'instant'});if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){setRefresh('loading');setIntro(true)}}
- useLayoutEffect(()=>{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.removeAttribute('data-intro-pending')}else if(documentIntroPending){setRefresh('loading');setIntro(true)}documentIntroPending=false},[]);
+ useLayoutEffect(()=>{
+  if(!initialIntro.current)return;
+  documentIntroPending=false;
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let started=false;
+  const start=()=>{
+   if(started||(!motion.matches&&document.hidden))return;
+   started=true;
+   if(motion.matches)document.documentElement.removeAttribute('data-intro-pending');
+   else {setRefresh('loading');setIntro(true)}
+  };
+  document.addEventListener('visibilitychange',start);
+  motion.addEventListener('change',start);
+  start();
+  return()=>{document.removeEventListener('visibilitychange',start);motion.removeEventListener('change',start)};
+ },[]);
  return <div className="notebook" data-refresh={refresh}><a href="#notebook-main" className="nb-skip">Skip to content</a>
  <KoiPond/>
  {expandedImage&&<PortfolioImageViewer image={expandedImage} onClose={()=>setExpandedImage(null)}/>}
