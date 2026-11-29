@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Download, ExternalLink, FileImage, FileText } from "lucide-react";
+import { Download, FileImage, FileText } from "lucide-react";
 import Footer from "../components/Footer";
 import StickerNavigation from "../components/StickerNavigation";
 
@@ -77,7 +77,6 @@ const Resume = () => {
                   className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors hover:bg-muted/70"
                   style={{ borderColor: "oklch(var(--border))", color: "oklch(var(--muted-foreground))" }}
                 >
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
                   Open PDF
                 </a>
               </div>
