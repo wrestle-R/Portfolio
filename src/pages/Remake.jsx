@@ -3,6 +3,7 @@ import {BookOpen, Code2, Github, Instagram, Moon, RotateCcw, Smartphone, Sun, Tr
 import {useTheme} from '../context/ThemeContext';
 import {getGitHubContributions} from '../lib/github-api';
 import Contact from '../components/Contact';
+import LatestWriting from '../components/LatestWriting';
 import ContributionCalendar from '../components/ContributionCalendar';
 import PortfolioIntro from '../components/intro/PortfolioIntro';
 import './remake.css';
@@ -44,7 +45,7 @@ export default function Remake(){
  <Activity/>
  <section className="nb-experience" id="experience"><div className="nb-section-top"><h2>A little work experience</h2><span className="nb-tiny">INTERNSHIPS / 2025—26</span></div>{[['Technode','Sep – Oct 2026','Full Stack Engineer, IoT Solutions','Built and deployed an MQTT dashboard with Next.js and Docker on a VPS.'],['NetstellarIOT Solutions','Jun – Aug 2026','Full Stack Developer, IoT Platforms','Added device-data queues and raised ingestion from 1,600 to 10,000 requests per minute.'],['Technode','Sep 2025 – May 2026','Full Stack Engineer, IoT Solutions','Rebuilt the website and maintained a React and Java dashboard for IoT devices.']].map((e,i)=><article key={e[1]} className="nb-job"><span className="nb-job-number">0{i+1}</span><div><div className="nb-job-title"><h3>{e[0]}</h3><span>{e[1]}</span></div><span className="nb-muted">{e[2]}</span><p>{e[3]}</p></div></article>)}</section>
  <section className="nb-wins" id="wins"><div className="nb-section-top"><h2>Hackathons</h2><Trophy size={18}/></div><p className="nb-muted">More than 15 hackathons. 3 wins. A lot of very little sleep.</p><div className="nb-win-grid">{[['Coherence','ScreenSmart','Runner-up','Coherence.jpg'],['Certifiyo','Trippeer','Second runner-up','Certifiyo.jpg'],['Neural Nexus 2.0','Trekking platform','Second runner-up','Karjat.jpeg']].map(w=><a href={`/Projects/${w[3]}`} key={w[0]} target="_blank" rel="noreferrer"><img loading="lazy" width="320" height="220" src={`/Projects/${w[3]}`} alt={`${w[0]} certificate`}/><span className="nb-tiny">{w[2]}</span><h3>{w[0]}</h3><span className="nb-muted">{w[1]}</span></a>)}</div></section>
- <section className="nb-writing" id="writings"><div className="nb-section-top"><h2>Things I write down</h2><a href="https://blogs.russel.is-a.dev/">all posts</a></div><a className="nb-post" href="https://blogs.russel.is-a.dev/blog/yhprums-law/"><span className="nb-post-symbol">✎</span><div><span className="nb-tiny">AUG 31, 2026 / PERSONAL</span><h3>Yhprum's Law</h3><p>Things I've been meaning to write about for a while.</p></div></a></section>
+ <LatestWriting/>
  <div className="nb-contact"><Contact/></div>
  </main><footer className="nb-footer"><span>running out of excuses ❤️</span><button onClick={replay}><RotateCcw size={12}/> replay intro</button><span>© {new Date().getFullYear()}</span></footer></div>
 
