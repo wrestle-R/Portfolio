@@ -1,0 +1,30 @@
+.nb-resume-intro{padding:36px 0 28px}
+.nb-resume-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:24px}
+.nb-resume-heading .nb-tiny{letter-spacing:.1em}
+.notebook .nb-resume-heading h1{font:600 54px/1.12 Caveat,cursive;margin-top:5px}
+.nb-resume-heading p{text-align:right;font-size:12px;line-height:1.7}
+.nb-resume-heading p span{display:block;color:var(--nb-muted);font-size:11px}
+.nb-resume-actions{display:flex;flex-wrap:wrap;gap:8px}
+.nb-resume-actions a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid var(--nb-line);border-radius:7px;background:var(--nb-surface);font-size:11px}
+.notebook .nb-resume-actions a:first-child{background:var(--nb-ink);color:var(--nb-bg);border-color:var(--nb-ink)}
+.nb-resume-actions a:hover{transform:translateY(-2px)}
+.nb-resume-actions a:active{transform:translateY(0)}
+.nb-resume-preview{position:relative;border:1px solid var(--nb-line);border-radius:15px;padding:0 12px 12px;background:var(--nb-surface)}
+.nb-resume-toolbar{display:flex;align-items:center;gap:8px;min-height:46px;color:var(--nb-muted)}
+.notebook .nb-resume-toolbar h2{font:11px/1.4 monospace;letter-spacing:0}
+.nb-resume-toolbar>span{margin-left:auto;font:9px monospace}
+.nb-resume-paper{display:block;overflow:hidden;border-radius:3px;background:#fff}
+.nb-resume-paper img{display:block;width:100%;height:auto}
+.nb-resume-error{min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;color:var(--nb-muted)}
+.nb-resume-error a{color:var(--nb-ink);text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+.nb-resume .nb-footer>a{font:10px monospace}
+@media(max-width:620px){
+  .nb-resume-intro{padding:28px 0 24px}
+  .nb-resume-heading{align-items:flex-start;gap:12px;margin-bottom:20px}
+  .notebook .nb-resume-heading h1{font-size:44px}
+  .nb-resume-heading p{padding-top:8px;font-size:10px}
+  .nb-resume-heading p span{font-size:9px}
+  .nb-resume-actions a{padding:9px 11px;font-size:10px}
+  .nb-resume-preview{padding:0 8px 8px;border-radius:12px}
+  .nb-resume-toolbar{min-height:42px}
+}
