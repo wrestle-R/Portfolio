@@ -18,3 +18,5 @@
 .nb-project-main:focus-visible::after{outline:2px solid var(--nb-accent);outline-offset:4px;border-radius:18px}
 .nb-project-source{position:relative;z-index:2}
 .nb-project:hover .nb-project-main{color:var(--nb-accent)}
+
+.nb-stack img[src$="/Codex.png"]{width:18px;height:18px;filter:none}
