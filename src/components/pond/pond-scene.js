@@ -11,7 +11,6 @@ const opaque = '.nb-banner,.nb-project,.nb-win-grid,.nb-contact,.nb-object,.nb-a
 const temperaments = [
   { name: 'calm', cruise: 24, turn: .86, curiosity: .6, comfort: 90, startle: .55, moods: [.35, .40, .92] },
   { name: 'curious', cruise: 29, turn: 1.08, curiosity: 1.25, comfort: 56, startle: .65, moods: [.30, .48, .63] },
-  { name: 'playful', cruise: 37, turn: 1.22, curiosity: .9, comfort: 78, startle: .9, moods: [.22, .62, .70] },
 ];
 
 // Fish live in document coordinates. Scrolling changes the camera, never their path.
@@ -27,21 +26,21 @@ export function createPondScene(root, image) {
   let width = notebook.clientWidth, height = notebook.offsetHeight;
   let dpr = Math.min(devicePixelRatio || 1, 2);
   let frame = 0, previous = null, time = 0, textClock = 0, waterClock = 0;
-  let paused = false, dirty = true, layoutDirty = true, destroyed = false;
+  let dirty = true, layoutDirty = true, destroyed = false;
   let fragments = [], ripples = [], gridInk = '', dark = false;
   const fish = [...root.querySelectorAll('.pond-swimmer')].map((node, index) => {
     const canvas = node.firstElementChild;
     const temperament = temperaments[index];
     node.dataset.personality = temperament.name;
     return { node, canvas, context: canvas.getContext('2d'), sprite, temperament,
-      x: width * [.73, .25, .84][index], y: [320, 600, 770][index],
-      angle: [2.8, -.55, -2.1][index], turnRate: 0,
-      cruise: temperament.cruise, speed: [20, 24, 29][index],
-      size: [1, .88, .78][index], phase: random(0, TAU), seed: random(0, 100),
-      goalX: width * [.33, .78, .45][index], goalY: [650, 330, 990][index],
+      x: width * [.73, .25][index], y: null, band: index, top: 0, bottom: height,
+      angle: [2.8, -.55][index], turnRate: 0,
+      cruise: temperament.cruise, speed: [20, 24][index],
+      size: [1, .88][index], phase: random(0, TAU), seed: random(0, 100),
+      goalX: width * [.33, .78][index], goalY: 0,
       decideAt: random(3, 7), pace: 1, alert: 0, rippleAt: random(0, .4),
-      mood: ['coast', 'explore', 'scoot'][index], moodAt: 0, moodUntil: random(2, 4),
-      effort: [.25, .65, 1][index], finPhase: random(0, TAU),
+      mood: ['coast', 'explore'][index], moodAt: 0, moodUntil: random(2, 4),
+      effort: [.25, .65][index], finPhase: random(0, TAU),
       wander: 0, wanderTarget: random(-.5, .5), wanderAt: random(1, 3),
       bend: 0, friend: null,
     };
@@ -56,16 +55,29 @@ export function createPondScene(root, image) {
     const oldWidth = width;
     width = notebook.clientWidth; height = notebook.offsetHeight;
     dpr = Math.min(devicePixelRatio || 1, 2);
+    const origin = notebook.getBoundingClientRect();
+    const projects = notebook.querySelector('#projects').getBoundingClientRect();
+    const work = notebook.querySelector('#experience').getBoundingClientRect();
+    const projectsTop = projects.top - origin.top;
+    const projectsBottom = projects.bottom - origin.top;
     for (const f of fish) {
+      // Keep one swimmer around Projects and the other below it, at every width.
+      f.top = (f.band === 0 ? projectsTop : projectsBottom) + 48;
+      f.bottom = (f.band === 0 ? projectsBottom : height) - 48;
+      if (f.y === null) {
+        f.y = f.band === 0 ? f.top : work.top - origin.top + 48;
+        f.x = width > 1200 ? (f.band === 0 ? projects.right - origin.left + 70 : projects.left - origin.left - 70) : f.x;
+        f.goalY = f.y + 120;
+      }
+      f.goalY = clamp(f.goalY, f.top, f.bottom);
       f.x = clamp(f.x * width / oldWidth, 48, width - 48);
       f.goalX = clamp(f.goalX * width / oldWidth, 55, width - 55);
-      f.y = clamp(f.y, 70, height - 70);
+      f.y = clamp(f.y, f.top, f.bottom);
       if (f.canvas.width !== 160 * dpr) { f.canvas.width = 160 * dpr; f.canvas.height = 88 * dpr; }
     }
     water.width = Math.ceil(innerWidth * dpr); water.height = Math.ceil(innerHeight * dpr);
     gridInk = getComputedStyle(notebook).getPropertyValue('--nb-grid').trim();
     dark = document.documentElement.dataset.theme === 'dark';
-    const origin = notebook.getBoundingClientRect();
     const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
     const boxes = [];
     let text;
@@ -110,7 +122,7 @@ export function createPondScene(root, image) {
       const bearing = f.angle + random(-1.35, 1.35);
       const distance = random(200, 500);
       f.goalX = clamp(f.x + Math.cos(bearing) * distance, 65, width - 65);
-      f.goalY = clamp(f.y + Math.sin(bearing) * distance, 100, height - 100);
+      f.goalY = clamp(f.y + Math.sin(bearing) * distance, f.top, f.bottom);
       f.pace = random(.85, 1.15);
       f.decideAt = time + random(3, 6);
     }
@@ -157,8 +169,8 @@ export function createPondScene(root, image) {
     const aheadX = f.x + Math.cos(f.angle) * lookAhead, aheadY = f.y + Math.sin(f.angle) * lookAhead;
     if (aheadX < margin) dx += (margin - aheadX) / 38;
     if (aheadX > width - margin) dx -= (aheadX - width + margin) / 38;
-    if (aheadY < 110) dy += (110 - aheadY) / 45;
-    if (aheadY > height - 100) dy -= (aheadY - height + 100) / 45;
+    if (aheadY < f.top + 55) dy += (f.top + 55 - aheadY) / 45;
+    if (aheadY > f.bottom - 55) dy -= (aheadY - f.bottom + 55) / 45;
     const error = angleDelta(Math.atan2(dy, dx) - f.angle);
     const turnLimit = personality.turn + f.alert * .35;
     // Ease the angular acceleration as well as the angle. No constant-rate pivots.
@@ -176,7 +188,7 @@ export function createPondScene(root, image) {
     const targetSpeed = f.cruise * (width < 600 ? .82 : 1) * f.pace * drive * (1 + stroke * .22) * (1 + f.alert * .9) / (1 + Math.abs(f.turnRate) * .18);
     f.speed = approach(f.speed, targetSpeed, targetSpeed > f.speed ? 3.2 : 1.2, dt);
     f.x = clamp(f.x + Math.cos(f.angle) * f.speed * dt, 35, width - 35);
-    f.y = clamp(f.y + Math.sin(f.angle) * f.speed * dt, 55, height - 55);
+    f.y = clamp(f.y + Math.sin(f.angle) * f.speed * dt, f.top, f.bottom);
     f.phase += dt * TAU * (.35 + f.effort * 1.15);
     f.finPhase += dt * TAU * (.65 + f.effort * .45);
     f.alert = Math.max(0, f.alert - dt * .65);
@@ -223,7 +235,7 @@ export function createPondScene(root, image) {
     previous = now;
     if (document.hidden) return;
     if (layoutDirty) measure();
-    const running = !paused && !motion.matches;
+    const running = !motion.matches;
     if (running) {
       time += dt; textClock += dt; waterClock += dt;
       ripples = ripples.filter(r => time - r.born < r.life);
@@ -235,7 +247,7 @@ export function createPondScene(root, image) {
   }
 
   function inputAllowed(event) {
-    return !paused && !motion.matches && !document.querySelector('dialog[open]') && !content.inert && event.target instanceof Element && !event.target.closest(controls);
+    return !motion.matches && !document.querySelector('dialog[open]') && !content.inert && event.target instanceof Element && !event.target.closest(controls);
   }
   function point(event) {
     const origin = notebook.getBoundingClientRect();
@@ -287,7 +299,6 @@ export function createPondScene(root, image) {
   measure(); draw(); root.dataset.ready = 'true';
   frame = requestAnimationFrame(tick);
   return {
-    setPaused(value) { paused = value; clearPointers(); dirty = true; },
     destroy() {
       destroyed = true; cancelAnimationFrame(frame); resize.disconnect(); appearance.disconnect(); clearText();
       window.removeEventListener('resize', invalidate); window.removeEventListener('scroll', markDirty);
