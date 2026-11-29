@@ -10,6 +10,7 @@ import LatestWriting from '../components/LatestWriting';
 import ContributionCalendar from '../components/ContributionCalendar';
 import PortfolioIntro from '../components/intro/PortfolioIntro';
 import KoiPond from '../components/pond/KoiPond';
+import PortfolioImageViewer from '../components/PortfolioImageViewer';
 import './remake.css';
 // A full document load starts a new intro; client route remounts do not.
 let documentIntroPending = typeof window !== 'undefined' && window.location.pathname === '/';
@@ -46,12 +47,38 @@ export default function Remake(){
  const [intro,setIntro]=useState(false);
  const [refresh,setRefresh]=useState('done');
  const [projectPage,setProjectPage]=useState(0);
+ const [shuffle,setShuffle]=useState({phase:'idle',direction:1});
+ const [expandedImage,setExpandedImage]=useState(null);
+ const shuffleTimers=useRef([]);
+ const shuffleBusy=useRef(false);
+ useEffect(()=>()=>shuffleTimers.current.forEach(clearTimeout),[]);
  const visibleProjects=projects.slice(projectPage*4,projectPage*4+4);
- function changeProjectPage(){setProjectPage(page=>1-page)}
+ function changeProjectPage(event){
+  if(shuffleBusy.current)return;
+  const trigger=event.currentTarget;
+  const top=trigger.getBoundingClientRect().top;
+  const direction=projectPage===0?1:-1;
+  const switchPage=()=>{
+   setProjectPage(page=>1-page);
+   requestAnimationFrame(()=>{if(trigger.isConnected)window.scrollBy({top:trigger.getBoundingClientRect().top-top,behavior:'instant'})});
+  };
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){switchPage();return}
+  shuffleBusy.current=true;
+  setShuffle({phase:'out',direction});
+  shuffleTimers.current=[setTimeout(()=>{
+   switchPage();setShuffle({phase:'in',direction});
+   shuffleTimers.current.push(setTimeout(()=>{setShuffle({phase:'idle',direction});shuffleBusy.current=false},650));
+  },250)];
+ }
+ function expandImage(event,image){
+  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();setExpandedImage(image);
+ }
  function replay(){window.scrollTo({top:0,behavior:'instant'});if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){setRefresh('loading');setIntro(true)}}
  useLayoutEffect(()=>{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&documentIntroPending){setRefresh('loading');setIntro(true)}documentIntroPending=false},[]);
  return <div className="notebook" data-refresh={refresh}><a href="#notebook-main" className="nb-skip">Skip to content</a>
  <KoiPond/>
+ {expandedImage&&<PortfolioImageViewer image={expandedImage} onClose={()=>setExpandedImage(null)}/>}
  {intro&&<PortfolioIntro onReveal={()=>setRefresh('revealing')} onComplete={()=>{setIntro(false);setRefresh('done')}}/>}
  <div className="nb-refresh-content" inert={intro?true:undefined}>
  <div className="nb-rail nb-rail-left" aria-label="Personal corners"><a href="https://blogs.russel.is-a.dev/" className="nb-object"><img src="/charms/blog-notebook.webp" alt=""/><span>my writing</span></a></div>
@@ -61,10 +88,10 @@ export default function Remake(){
  <div className="nb-profile"><div className="nb-avatar"><img src="/new_dp.jpg" width="100" height="100" alt="Russel Daniel Paul"/></div></div>
  <div className="nb-hero-copy"><span className="nb-greeting">Hey, I'm</span><h1>Russel Daniel Paul<span className="nb-asterisk">✳</span></h1><p className="nb-role">Full Stack Developer <span> / </span> Computer engineering student</p><p className="nb-bio">I build web apps, desktop tools, and things that make my day a little easier.<br/>I also run, play football, and take hackathons a bit too seriously.</p><div className="nb-socials"><a href="https://github.com/wrestle-R"><Github size={17}/> GitHub</a><a href="https://www.instagram.com/russeldp10/" aria-label="Instagram russeldp10"><Instagram size={17}/> Instagram</a><a href="/resume"><BookOpen size={16}/> Résumé</a><span>I use Arch, btw.</span></div></div>
  <div className="nb-stack"><h2><Code2 size={19}/> The usual tools</h2><div>{[['React','React.png'],['Next.js','nextdotjs.svg'],['TypeScript',null],['Node.js','nodedotjs.svg'],['Tauri','tauri.svg'],['Python','python.png'],['Git','Git.png'],['Codex','Codex.png']].map(([name,img])=><span key={name}>{img?<img src={`/Techstack/${img}`} alt=""/>:<b data-tech={name}>TS</b>}{name}</span>)}<a className="nb-tool-link" href="https://github.com/wrestle-R/Mbappe-Special" aria-label="Agent skills repository"><Layers size={16} strokeWidth={1.8} aria-hidden="true"/> Skills</a></div></div></section>
- <section className="nb-project-section" id="projects"><div className="nb-section-top"><h2>Things I've built & kept using</h2><span className="nb-tiny">PAGE {projectPage+1} OF 2 · 8 PROJECTS</span></div><div className="nb-project-grid" id="nb-project-grid">{visibleProjects.map(p=><article className="nb-project" key={p.name}><div className="nb-tape"/><div className="nb-preview"><div className="nb-browserbar">{p.platform==='android'?<Smartphone size={11}/>:<><i/><i/><i/></>}<span>{p.platform==='android'?'Android app & widgets':p.repo.toLowerCase()}</span></div><img width="1332" height="768" loading="lazy" src={p.preview?.[theme] || `/Projects/${p.image}_preview_${theme==='dark'?'dark':'light'}.png`} alt={p.platform==='android'?'LogIt heatmap widgets with sample activity history':`${p.name} application preview`}/></div><div className="nb-project-copy"><span className="nb-tiny">№ {String(projects.indexOf(p)+1).padStart(3,'0')} · {p.kind}</span><h3><a className="nb-project-main" href={p.url}>{p.name}</a></h3><p>{p.description}</p><div className="nb-tags">{p.tech.map(t=><span key={t}>{t}</span>)}</div><div className="nb-project-links"><a className="nb-project-source" href={`https://github.com/wrestle-R/${p.repo}`}><Github size={13}/> Source</a></div></div></article>)}</div><button className="nb-shuffle" onClick={changeProjectPage} aria-controls="nb-project-grid">{projectPage===0?'Next projects':'Previous projects'}</button><span className="sr-only" role="status" aria-live="polite">Showing {visibleProjects.map(p=>p.name).join(', ')}</span></section>
+ <section className="nb-project-section" id="projects"><div className="nb-section-top"><h2>Things I've built & kept using</h2><span className="nb-tiny">PAGE {projectPage+1} OF 2 · 8 PROJECTS</span></div><div className="nb-project-grid" id="nb-project-grid" data-shuffle={shuffle.phase} aria-busy={shuffle.phase!=='idle'} style={{'--shuffle-direction':shuffle.direction}}>{visibleProjects.map((p,i)=><article className="nb-project" key={p.name} style={{'--card-index':i,'--deal-x':`${i%2===0?55:-55}px`,'--deal-angle':`${[3,-3,-2,2][i]}deg`}}><div className="nb-tape"/><div className="nb-preview"><div className="nb-browserbar">{p.platform==='android'?<Smartphone size={11}/>:<><i/><i/><i/></>}<span>{p.platform==='android'?'Android app & widgets':p.repo.toLowerCase()}</span></div><button type="button" className="nb-image-open" aria-label={`Expand ${p.name} preview`} onClick={event=>expandImage(event,{src:p.preview?.[theme] || `/Projects/${p.image}_preview_${theme==='dark'?'dark':'light'}.png`,alt:`${p.name} application preview`,title:p.name})}><img width="1332" height="768" loading="lazy" src={p.preview?.[theme] || `/Projects/${p.image}_preview_${theme==='dark'?'dark':'light'}.png`} alt={p.platform==='android'?'LogIt heatmap widgets with sample activity history':`${p.name} application preview`}/></button></div><div className="nb-project-copy"><span className="nb-tiny">№ {String(projects.indexOf(p)+1).padStart(3,'0')} · {p.kind}</span><h3><a className="nb-project-main" href={p.url}>{p.name}</a></h3><p>{p.description}</p><div className="nb-tags">{p.tech.map(t=><span key={t}>{t}</span>)}</div><div className="nb-project-links"><a className="nb-project-source" href={`https://github.com/wrestle-R/${p.repo}`}><Github size={13}/> Source</a></div></div></article>)}</div><button className="nb-shuffle" onClick={changeProjectPage} aria-controls="nb-project-grid" disabled={shuffle.phase!=='idle'}>{projectPage===0?'Next projects':'Previous projects'}</button><span className="sr-only" role="status" aria-live="polite">Showing {visibleProjects.map(p=>p.name).join(', ')}</span></section>
  <Activity/>
  <section className="nb-experience" id="experience"><div className="nb-rail nb-rail-arch" aria-label="My Arch setup"><a href="https://blogs.russel.is-a.dev/blog/linux-experience" className="nb-object" aria-label="My Arch Linux setup"><img src="/charms/arch-linux-mark.svg" alt=""/><span>my Arch setup</span></a></div><div className="nb-section-top"><h2>A little work experience</h2><span className="nb-tiny">INTERNSHIPS / 2025—26</span></div>{[['Technode','Sep – Oct 2026','Full Stack Engineer, IoT Solutions','Built and deployed an MQTT dashboard with Next.js and Docker on a VPS.'],['NetstellarIOT Solutions','Jun – Aug 2026','Full Stack Developer, IoT Platforms','Added device-data queues and raised ingestion from 1,600 to 10,000 requests per minute.'],['Technode','Sep 2025 – May 2026','Full Stack Engineer, IoT Solutions','Rebuilt the website and maintained a React and Java dashboard for IoT devices.']].map((e,i)=><article key={e[1]} className="nb-job"><span className="nb-job-number">0{i+1}</span><div><div className="nb-job-title"><h3>{e[0]}</h3><span>{e[1]}</span></div><span className="nb-muted">{e[2]}</span><p>{e[3]}</p></div></article>)}</section>
- <section className="nb-wins" id="wins"><div className="nb-section-top"><h2>Hackathons</h2><Trophy size={18}/></div><p className="nb-muted">More than 15 hackathons. 3 wins. A lot of very little sleep.</p><div className="nb-win-grid">{[['Coherence','ScreenSmart','Runner-up','Coherence.jpg'],['Certifiyo','Trippeer','Second runner-up','Certifiyo.jpg'],['Neural Nexus 2.0','Trekking platform','Second runner-up','Karjat.jpeg']].map(w=><a href={`/Projects/${w[3]}`} key={w[0]} target="_blank" rel="noreferrer"><img loading="lazy" width="320" height="220" src={`/Projects/${w[3]}`} alt={`${w[0]} certificate`}/><span className="nb-tiny">{w[2]}</span><h3>{w[0]}</h3><span className="nb-muted">{w[1]}</span></a>)}</div></section>
+ <section className="nb-wins" id="wins"><div className="nb-section-top"><h2>Hackathons</h2><Trophy size={18}/></div><p className="nb-muted">More than 15 hackathons. 3 wins. A lot of very little sleep.</p><div className="nb-win-grid">{[['Coherence','ScreenSmart','Runner-up','Coherence.jpg'],['Certifiyo','Trippeer','Second runner-up','Certifiyo.jpg'],['Neural Nexus 2.0','Trekking platform','Second runner-up','Karjat.jpeg']].map(w=><a href={`/Projects/${w[3]}`} key={w[0]} target="_blank" rel="noreferrer" onClick={event=>expandImage(event,{src:`/Projects/${w[3]}`,alt:`${w[0]} certificate`,title:`${w[0]} · ${w[2]}`})} aria-label={`Expand ${w[0]} certificate`}><img loading="lazy" width="320" height="220" src={`/Projects/${w[3]}`} alt={`${w[0]} certificate`}/><span className="nb-tiny">{w[2]}</span><h3>{w[0]}</h3><span className="nb-muted">{w[1]}</span></a>)}</div></section>
  <LatestWriting/>
  <div className="nb-contact"><Contact/></div>
  </main><footer className="nb-footer"><span>running out of excuses ❤️</span><button onClick={replay}><RotateCcw size={12}/> replay intro</button><span>© {new Date().getFullYear()}</span></footer></div>
