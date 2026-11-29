@@ -25,13 +25,15 @@
 .nb-rail-arch{left:calc(100% + 65px);top:45px}
 .nb-tool-link svg{color:var(--nb-accent)}
 
-/* Project pages deal in like the cards on a desk. */
-.nb-project-grid[data-shuffle=out] .nb-project{animation:nb-card-away 250ms cubic-bezier(.55,.05,.8,.45) both;transform-origin:50% 85%;pointer-events:none}
-.nb-project-grid[data-shuffle=in] .nb-project{animation:nb-card-deal 440ms cubic-bezier(.18,.8,.25,1.08) both;animation-delay:calc(var(--card-index)*55ms);transform-origin:50% 85%}
+/* A short fade and staggered glide keep project changes calm and readable. */
+.nb-project-grid[data-shuffle=out] .nb-project{animation:nb-card-away 200ms cubic-bezier(.4,0,1,1) both;pointer-events:none}
+.nb-project-grid[data-shuffle=in] .nb-project{animation:nb-card-deal 540ms cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--card-index)*45ms)}
 .nb-project-grid[data-shuffle=in] .nb-project-links,.nb-project-grid[data-shuffle=in] .nb-image-open{pointer-events:none}
+.nb-project-pagination{display:flex;flex-direction:column;align-items:center;gap:5px}
+.nb-project-pagination .nb-shuffle{margin-bottom:0;min-height:44px}
 .nb-shuffle:disabled{cursor:wait}
-@keyframes nb-card-away{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}35%{opacity:1;transform:translateY(-6px) rotate(calc(var(--deal-angle)*-.45))}100%{opacity:0;transform:translate(calc(var(--deal-x)*var(--shuffle-direction)*-.5),24px) rotate(calc(var(--deal-angle)*-1)) scale(.96)}}
-@keyframes nb-card-deal{0%{opacity:0;transform:translate(calc(var(--deal-x)*var(--shuffle-direction)),35px) rotate(var(--deal-angle)) scale(.95)}65%{opacity:1}100%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes nb-card-away{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(calc(-18px * var(--shuffle-direction)),-6px) scale(.99)}}
+@keyframes nb-card-deal{from{opacity:0;transform:translate(calc(24px * var(--shuffle-direction)),14px) scale(.985)}to{opacity:1;transform:translate(0,0) scale(1)}}
 .notebook .nb-image-open{position:relative;z-index:2;display:block;width:100%;padding:0;border:0;background:transparent;cursor:zoom-in;overflow:hidden}
 .nb-image-open img{display:block;width:100%;height:auto;aspect-ratio:1.734;object-fit:cover;transition:transform 240ms ease}
 .nb-image-open:hover img{transform:scale(1.025)}
