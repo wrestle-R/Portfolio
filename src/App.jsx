@@ -9,6 +9,9 @@ import { registerCopyAttribution } from "./lib/copyAttribution";
 import { BLOG_URL } from "./lib/domain-utils";
 import { MINECRAFT_URL } from "./lib/site-urls";
 
+import { installImageStates } from "./lib/image-states";
+import "./image-states.css";
+
 function BlogRedirect() {
   React.useEffect(() => {
     window.location.replace(BLOG_URL);
@@ -26,6 +29,7 @@ function MinecraftRedirect() {
 }
 
 export function AppContent() {
+  React.useEffect(() => installImageStates(), []);
   React.useEffect(() => {
     return registerCopyAttribution();
   }, []);

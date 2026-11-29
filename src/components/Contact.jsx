@@ -27,6 +27,7 @@ const Contact = () => {
       const serviceId = import.meta.env.VITE_PUBLIC_EMAILJS_SERVICE_ID
       const templateId = import.meta.env.VITE_PUBLIC_EMAILJS_TEMPLATE_ID
       const publicKey = import.meta.env.VITE_PUBLIC_EMAILJS_PUBLIC_KEY
+      if (!serviceId || !templateId || !publicKey) throw new Error("Email sending is unavailable")
       emailjs.init(publicKey)
 
       await emailjs.send(serviceId, templateId, {
@@ -121,7 +122,7 @@ const Contact = () => {
               </div>
               <span className="sr-only" id="contact-send-help">Press and hold to move this sticker on a phone. Tap or press Enter to send your message.</span>
               <noscript><p className="text-sm">You can reach me at <a href="mailto:russeldanielpaul@gmail.com" className="underline">russeldanielpaul@gmail.com</a>.</p></noscript>
-              {submitStatus && <p role="status" className="contact-status" data-status={submitStatus}>{submitStatus === "success" ? "Message sent." : "Couldn't send your message. Please try again."}</p>}
+              {submitStatus && <p role="status" className="contact-status" data-status={submitStatus}>{submitStatus === "success" ? "Message sent." : <>Couldn't send your message. Your text is still here. <a href="mailto:russeldanielpaul@gmail.com">Email me directly</a> or try again.</>}</p>}
             </form>
       </article>
     </section>

@@ -1,0 +1,11 @@
+.progressive-image { transition: opacity 220ms ease; }
+.progressive-image[data-media-state="loading"] {
+  background: linear-gradient(100deg, transparent 20%, #8882 50%, transparent 80%) #8881;
+  background-size: 220% 100%;
+  animation: image-loading 1.6s ease-in-out infinite;
+}
+.progressive-image[data-media-state="ready"] { animation: image-ready 220ms ease both; }
+@keyframes image-ready { from { opacity: .4; } to { opacity: 1; } }
+.progressive-image[data-media-state="error"] { object-fit: contain; background: #8881; }
+@keyframes image-loading { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .progressive-image { transition: none; animation: none !important; } }
