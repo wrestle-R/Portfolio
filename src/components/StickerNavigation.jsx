@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { BLOG_URL, buildSubdomainUrl } from '../lib/domain-utils';
+import { MINECRAFT_URL } from '../lib/site-urls';
 import { initStickerNavigation } from '../lib/sticker-navigation';
 import '../sticker-navigation.css';
 import PortfolioCharm from './PortfolioCharm';
@@ -39,7 +40,7 @@ export default function StickerNavigation({ compact = false }) {
   const items = [
     { id: 'blog', order: 2, label: 'Blog', href: BLOG_URL, image: 'blog-notebook.webp' },
     { id: 'runny', order: 3, label: 'Runny', href: buildSubdomainUrl('runny'), image: 'running-shoe.webp' },
-    { id: 'minecraft', order: 6, label: 'Minecraft', href: '/minecraft', image: 'minecraft-wrestle.webp' },
+    { id: 'minecraft', order: 6, label: 'Minecraft', href: MINECRAFT_URL, image: 'minecraft-wrestle.webp' },
     { id: 'headphones', order: 7, label: 'Play music' },
     { id: 'guitar', order: 10, label: 'Songbook', href: `${BLOG_URL}/songs`, image: 'guitar.webp' },
     { id: 'guitar-room', order: 14, label: 'Guitar room', href: `${BLOG_URL}/guitar`, image: 'guitar-pick.svg' },

@@ -4,14 +4,10 @@ import Home from "./pages/Home";
 import RouteMetadata from "./components/RouteMetadata";
 import Resume from "./pages/Resume";
 import NotFound from "./pages/NotFound";
-import SceneBoundary from "../minecraft/components/SceneBoundary";
 import { ThemeProvider } from "./context/ThemeContext";
 import { registerCopyAttribution } from "./lib/copyAttribution";
 import { BLOG_URL } from "./lib/domain-utils";
-
-const MinecraftPage = React.lazy(
-  () => import("../minecraft/MinecraftPage.jsx"),
-);
+import { MINECRAFT_URL } from "./lib/site-urls";
 
 function BlogRedirect() {
   React.useEffect(() => {
@@ -19,6 +15,14 @@ function BlogRedirect() {
   }, []);
 
   return <p style={{ padding: 40 }}>Opening the <a href={BLOG_URL}>blog</a>…</p>;
+}
+
+function MinecraftRedirect() {
+  React.useEffect(() => {
+    window.location.replace(MINECRAFT_URL);
+  }, []);
+
+  return <p style={{ padding: 40 }}>Opening the <a href={MINECRAFT_URL}>Minecraft portfolio</a>…</p>;
 }
 
 export function AppContent() {
@@ -34,30 +38,7 @@ export function AppContent() {
             <Route path="/" element={<Home />} />
             <Route path="/resume" element={<Resume />} />
             <Route path="/blogs" element={<BlogRedirect />} />
-            <Route
-              path="/minecraft"
-              element={
-                <SceneBoundary
-                  fallback={
-                    <div role="alert" style={{ padding: 40 }}>
-                      The house couldn’t load.{" "}
-                      <a href="/minecraft">Try again</a> or{" "}
-                      <a href="/">read the main portfolio</a>.
-                    </div>
-                  }
-                >
-                  <React.Suspense
-                    fallback={
-                      <div role="status" style={{ padding: 40 }}>
-                        Opening the house…
-                      </div>
-                    }
-                  >
-                    <MinecraftPage />
-                  </React.Suspense>
-                </SceneBoundary>
-              }
-            />
+            <Route path="/minecraft/*" element={<MinecraftRedirect />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>

@@ -9,10 +9,6 @@ export const PAGE_SEO = {
     title: 'Resume | Russel Daniel Paul',
     description: "View or download Russel Daniel Paul's resume as a PDF.",
   },
-  '/minecraft': {
-    title: 'A little world · Russel Daniel Paul',
-    description: "Explore Russel Daniel Paul's projects and work experience in an interactive Minecraft-style portfolio.",
-  },
 };
 
 export function getPageSeo(pathname) {

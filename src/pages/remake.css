@@ -20,3 +20,6 @@
 .nb-project:hover .nb-project-main{color:var(--nb-accent)}
 
 .nb-stack img[src$="/Codex.png"]{width:18px;height:18px;filter:none}
+
+.nb-experience{position:relative}
+.nb-rail-arch{left:calc(100% + 65px);top:45px}

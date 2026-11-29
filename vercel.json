@@ -137,16 +137,22 @@
       "source": "/blogs",
       "destination": "https://blogs.russel.is-a.dev",
       "permanent": false
+    },
+    {
+      "source": "/minecraft",
+      "destination": "https://minecraft.russel.is-a.dev",
+      "permanent": true
+    },
+    {
+      "source": "/minecraft/:path*",
+      "destination": "https://minecraft.russel.is-a.dev",
+      "permanent": true
     }
   ],
   "rewrites": [
     {
       "source": "/resume",
       "destination": "/resume/index.html"
-    },
-    {
-      "source": "/minecraft",
-      "destination": "/minecraft/index.html"
     }
   ]
 }
