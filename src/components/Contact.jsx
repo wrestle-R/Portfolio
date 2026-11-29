@@ -2,6 +2,7 @@
 
 import React, { useState } from "react"
 import "./contact-sticker.css"
+import "./contact.css"
 import { useHydrated } from "../lib/use-hydrated"
 
 const Contact = () => {
@@ -46,26 +47,23 @@ const Contact = () => {
   }
 
   return (
-    <section className="relative z-10 w-full px-4 pt-8 md:pt-10" id="contact" style={{ backgroundColor: "transparent" }}>
-      <div className="mx-auto w-full max-w-4xl">
-        <article data-portfolio-panel className="w-full rounded-xl border p-4 md:p-5 transition-colors duration-300 ease-in-out hover:bg-muted/50" style={{ backgroundColor: "oklch(var(--background))", borderColor: "oklch(var(--border))" }}>
-          <div className="mb-3 border-b pb-2" style={{ borderColor: "oklch(var(--border))" }}>
-            <h2 className="text-xl font-bold" style={{ color: "oklch(var(--foreground))" }}>Contact</h2>
+    <section className="contact-section" id="contact" aria-labelledby="contact-heading">
+      <article data-portfolio-panel className="contact-panel">
+        <div className="contact-intro">
+          <div className="contact-heading-row">
+            <h2 id="contact-heading">Contact</h2>
+            <p>Have something in mind?</p>
           </div>
+          <div className="contact-links">
+            <a href="mailto:russeldanielpaul@gmail.com">russeldanielpaul@gmail.com</a>
+            <a href="https://github.com/wrestle-R">GitHub</a>
+          </div>
+        </div>
 
-          <div className="grid items-start gap-4 md:grid-cols-5 md:gap-6">
-            <div className="md:col-span-2 text-sm leading-relaxed" style={{ color: "oklch(var(--muted-foreground))" }}>
-              <p>Have something in mind?</p>
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 md:flex-col">
-                <a className="break-all underline-offset-4 hover:underline" href="mailto:russeldanielpaul@gmail.com">russeldanielpaul@gmail.com</a>
-                <a className="underline-offset-4 hover:underline" href="https://github.com/wrestle-R">GitHub: wrestle-R</a>
-              </div>
-            </div>
-
-            <form id="contact-form" onSubmit={handleSubmit} className="grid gap-3 md:col-span-3" aria-label="Send me a message">
-              <div className="grid gap-2 min-[480px]:grid-cols-2">
+            <form id="contact-form" onSubmit={handleSubmit} className="contact-form" aria-label="Send me a message">
+              <div className="contact-details">
                 <div>
-                  <label className="mb-1 block text-sm font-medium" htmlFor="contact-name">Your name</label>
+                  <label className="contact-label" htmlFor="contact-name">Name</label>
                   <input
                     id="contact-name"
                     type="text"
@@ -74,12 +72,11 @@ const Contact = () => {
                     value={formData.name}
                     onChange={handleInputChange}
                     required
-                    className="min-h-11 w-full rounded-lg border px-3 py-2 text-base sm:text-sm"
-                    style={{ backgroundColor: "oklch(var(--background) / 0.8)", borderColor: "oklch(var(--border))", color: "oklch(var(--foreground))" }}
+                    className="contact-input"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium" htmlFor="contact-email">Email address</label>
+                  <label className="contact-label" htmlFor="contact-email">Email</label>
                   <input
                     id="contact-email"
                     type="email"
@@ -88,15 +85,14 @@ const Contact = () => {
                     value={formData.email}
                     onChange={handleInputChange}
                     required
-                    className="min-h-11 w-full rounded-lg border px-3 py-2 text-base sm:text-sm"
-                    style={{ backgroundColor: "oklch(var(--background) / 0.8)", borderColor: "oklch(var(--border))", color: "oklch(var(--foreground))" }}
+                    className="contact-input"
                     placeholder="your@email.com"
                   />
                 </div>
               </div>
               <div className="contact-message-row">
                 <div className="min-w-0">
-                  <label className="mb-1 block text-sm font-medium" htmlFor="contact-message">Your message</label>
+                  <label className="contact-label" htmlFor="contact-message">Message</label>
                   <textarea
                     id="contact-message"
                     name="message"
@@ -104,8 +100,7 @@ const Contact = () => {
                     onChange={handleInputChange}
                     required
                     rows={2}
-                    className="min-h-[72px] w-full resize-y rounded-lg border px-3 py-2 text-base sm:text-sm"
-                    style={{ backgroundColor: "oklch(var(--background) / 0.8)", borderColor: "oklch(var(--border))", color: "oklch(var(--foreground))" }}
+                    className="contact-input contact-message"
                     placeholder="What did you have in mind?"
                   />
                 </div>
@@ -126,11 +121,9 @@ const Contact = () => {
               </div>
               <span className="sr-only" id="contact-send-help">Press and hold to move this sticker on a phone. Tap or press Enter to send your message.</span>
               <noscript><p className="text-sm">You can reach me at <a href="mailto:russeldanielpaul@gmail.com" className="underline">russeldanielpaul@gmail.com</a>.</p></noscript>
-              {submitStatus && <p role="status" className="text-sm" style={{ color: submitStatus === "error" ? "oklch(var(--destructive))" : "oklch(var(--foreground))" }}>{submitStatus === "success" ? "Message sent." : "Couldn't send your message. Please try again."}</p>}
+              {submitStatus && <p role="status" className="contact-status" data-status={submitStatus}>{submitStatus === "success" ? "Message sent." : "Couldn't send your message. Please try again."}</p>}
             </form>
-          </div>
-        </article>
-      </div>
+      </article>
     </section>
   )
 }
