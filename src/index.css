@@ -351,7 +351,14 @@
   --sticker-background: oklch(var(--background));
   --sticker-border: oklch(var(--border));
 }
-html { scroll-padding-top: 24px; }
+html {
+  scroll-padding-top: 24px;
+  overscroll-behavior-y: none;
+}
+/* Keep native pull-to-refresh on phones and other touch-first devices. */
+@media (hover: none) and (pointer: coarse) {
+  html { overscroll-behavior-y: auto; }
+}
 @media (max-width: 767px) {
   .portfolio-charm { min-height: 96px; margin-top: 0; }
   .portfolio-charm__note { position: static; opacity: 1; transform: none !important; width: auto; margin-left: 12px; padding: 12px; }
