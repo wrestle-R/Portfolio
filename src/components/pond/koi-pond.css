@@ -1,0 +1,13 @@
+.notebook { isolation: isolate; }
+.notebook.pond-active { background-image: none; }
+.notebook .nb-refresh-content { position: relative; z-index: 2; }
+.portfolio-pond { position: absolute; inset: 0; z-index: 0; overflow: clip; pointer-events: none; }
+.pond-water { position: fixed; inset: 0; width: 100%; height: 100dvh; z-index: 0; }
+.pond-swimmer { position: absolute; left: -80px; top: -44px; width: 160px; height: 88px; z-index: 1; transform-origin: center; will-change: transform; }
+.pond-fish { display: block; width: 160px; height: 88px; }
+/* The soft halo follows the letters themselves, without rectangular glass panels. */
+.pond-text-clear { text-shadow: 0 0 2px var(--nb-bg), 0 0 3px var(--nb-bg); }
+.notebook .pond-toggle { position: fixed; right: 18px; bottom: 18px; z-index: 20; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--nb-line); border-radius: 50%; background: var(--nb-bg); color: var(--nb-muted); }
+.notebook .pond-toggle:hover { color: var(--nb-ink); border-color: var(--nb-accent); }
+@media(max-width:640px) { .notebook .pond-toggle { right: 12px; bottom: 12px; } }
+@media(prefers-reduced-motion:reduce) { .notebook .pond-toggle { display: none; } }

@@ -9,6 +9,7 @@ import Contact from '../components/Contact';
 import LatestWriting from '../components/LatestWriting';
 import ContributionCalendar from '../components/ContributionCalendar';
 import PortfolioIntro from '../components/intro/PortfolioIntro';
+import KoiPond from '../components/pond/KoiPond';
 import './remake.css';
 // A full document load starts a new intro; client route remounts do not.
 let documentIntroPending = typeof window !== 'undefined' && window.location.pathname === '/';
@@ -50,6 +51,7 @@ export default function Remake(){
  function replay(){window.scrollTo({top:0,behavior:'instant'});if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){setRefresh('loading');setIntro(true)}}
  useLayoutEffect(()=>{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&documentIntroPending){setRefresh('loading');setIntro(true)}documentIntroPending=false},[]);
  return <div className="notebook" data-refresh={refresh}><a href="#notebook-main" className="nb-skip">Skip to content</a>
+ <KoiPond/>
  {intro&&<PortfolioIntro onReveal={()=>setRefresh('revealing')} onComplete={()=>{setIntro(false);setRefresh('done')}}/>}
  <div className="nb-refresh-content" inert={intro?true:undefined}>
  <div className="nb-rail nb-rail-left" aria-label="Personal corners"><a href="https://blogs.russel.is-a.dev/" className="nb-object"><img src="/charms/blog-notebook.webp" alt=""/><span>my writing</span></a></div>
