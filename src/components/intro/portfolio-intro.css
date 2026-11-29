@@ -1,0 +1,36 @@
+/* The refresh is an automatic page entrance, not a separate welcome screen. */
+.portfolio-intro{position:fixed;inset:0;z-index:1000;pointer-events:none;color:var(--nb-ink);font-family:Arial,Helvetica,sans-serif}
+.portfolio-intro__backdrop{position:absolute;inset:0;background:var(--nb-bg);transition:opacity .5s ease}
+.portfolio-intro__name{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:14px;font-weight:400;line-height:1.2;letter-spacing:-.035em;white-space:nowrap;transition:top .9s cubic-bezier(.76,0,.24,1),left .9s cubic-bezier(.76,0,.24,1)}
+.portfolio-intro__letter{display:inline-block;animation:refresh-name-letter .25s ease both;animation-delay:var(--letter-delay)}
+.portfolio-intro__full-name{display:flex;white-space:pre;transition:opacity .25s ease .3s}
+.portfolio-intro__word{display:inline-flex}
+.portfolio-intro__tail{display:inline-flex;overflow:hidden;max-width:100px;opacity:1;transition:max-width .45s cubic-bezier(.4,0,.2,1),opacity .25s ease}
+.portfolio-intro__mark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:baseline;font:600 24px Caveat,cursive;white-space:nowrap;opacity:0;transition:opacity .3s ease .35s}
+.portfolio-intro__mark>span{font-weight:400}
+.portfolio-intro[data-phase=rising] .portfolio-intro__tail,.portfolio-intro[data-phase=revealing] .portfolio-intro__tail{max-width:0;opacity:0}
+.portfolio-intro[data-phase=rising] .portfolio-intro__full-name,.portfolio-intro[data-phase=revealing] .portfolio-intro__full-name{opacity:0}
+.portfolio-intro[data-phase=rising] .portfolio-intro__mark,.portfolio-intro[data-phase=revealing] .portfolio-intro__mark{opacity:1}
+.notebook[data-refresh=loading] .nb-mark,.notebook[data-refresh=revealing] .nb-mark{visibility:hidden}
+.portfolio-intro[data-phase=rising] .portfolio-intro__name,.portfolio-intro[data-phase=revealing] .portfolio-intro__name{top:var(--landing-y);left:var(--landing-x)}
+.portfolio-intro[data-phase=revealing] .portfolio-intro__backdrop{opacity:0}
+
+.notebook[data-refresh=loading] .nb-refresh-content{visibility:hidden}
+.notebook[data-refresh=revealing] .nb-nav{animation:refresh-page-in .8s cubic-bezier(.2,.7,.2,1) .25s both}
+.notebook[data-refresh=revealing] .nb-banner{animation:refresh-page-in 1s cubic-bezier(.2,.7,.2,1) .05s both}
+.notebook[data-refresh=revealing] .nb-profile{animation:refresh-page-in 1s cubic-bezier(.2,.7,.2,1) .12s both}
+.notebook[data-refresh=revealing] .nb-hero-copy>:nth-child(1){animation:refresh-line-in .85s cubic-bezier(.2,.7,.2,1) .16s both}
+.notebook[data-refresh=revealing] .nb-hero-copy>:nth-child(2){animation:refresh-line-in .85s cubic-bezier(.2,.7,.2,1) .21s both}
+.notebook[data-refresh=revealing] .nb-hero-copy>:nth-child(3){animation:refresh-line-in .85s cubic-bezier(.2,.7,.2,1) .26s both}
+.notebook[data-refresh=revealing] .nb-hero-copy>:nth-child(4){animation:refresh-line-in .85s cubic-bezier(.2,.7,.2,1) .31s both}
+.notebook[data-refresh=revealing] .nb-hero-copy>:nth-child(n+5),.notebook[data-refresh=revealing] .nb-stack{animation:refresh-page-in 1s cubic-bezier(.2,.7,.2,1) .38s both}
+.notebook[data-refresh=revealing] :is(.nb-project-section,.nb-rail,.nb-dock){animation:refresh-page-in 1s cubic-bezier(.2,.7,.2,1) .45s both}
+/* The dock already uses translateX to center itself. Do not animate its transform. */
+.notebook[data-refresh=revealing] .nb-dock{animation-name:refresh-fade-in}
+@keyframes refresh-name-letter{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+@keyframes refresh-page-in{from{opacity:0;translate:0 36px}to{opacity:1;translate:0 0}}
+@keyframes refresh-line-in{from{opacity:0;clip-path:inset(100% 0 0);translate:0 22px}to{opacity:1;clip-path:inset(0);translate:0 0}}
+@keyframes refresh-fade-in{from{opacity:0}to{opacity:1}}
+@media(max-width:620px){.portfolio-intro__name{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.portfolio-intro{display:none}.notebook .nb-refresh-content{visibility:visible!important}.notebook[data-refresh] *{animation:none!important;transition:none!important}}

@@ -11,7 +11,7 @@ for (const [pathname, filename] of [['/', 'dist/index.html'], ['/resume', 'dist/
   assert.ok(html.includes(PAGE_SEO[pathname].title), `${pathname} title must match`);
   assert.ok(!/https?:\/\/(?:localhost|127\.0\.0\.1)/.test(body), 'Production links must not use localhost');
   if (pathname === '/') {
-    for (const content of ['Russel Daniel Paul', 'Full Stack Developer', 'Professional Experience', 'Multi Codex']) {
+    for (const content of ['Russel Daniel Paul', 'Full Stack Developer', 'A little work experience', 'Multi Codex']) {
       assert.ok(body.includes(content), `Missing crawlable homepage content: ${content}`);
     }
   } else assert.ok(body.includes('href="/Resume/Resume.pdf"'), 'Resume PDF must be a crawlable link');
