@@ -10,6 +10,8 @@ import LatestWriting from '../components/LatestWriting';
 import ContributionCalendar from '../components/ContributionCalendar';
 import PortfolioIntro from '../components/intro/PortfolioIntro';
 import './remake.css';
+// A full document load starts a new intro; client route remounts do not.
+let documentIntroPending = typeof window !== 'undefined' && window.location.pathname === '/';
 const projects=[
  {name:'Multi Codex',kind:'DESKTOP TOOL',description:'I use this to keep my Codex logins and VS Code windows separate.',tech:['React','TypeScript','Rust','Tauri'],image:'multi-codex',repo:'multi-codex',url:'https://github.com/wrestle-R/multi-codex/releases/latest'},
  {name:'Vathavaran Variables',kind:'WEB APP + CLI',description:'Sync environment files with their GitHub repositories. One less thing to move around by hand.',tech:['React','Node.js','Firebase'],image:'Varte',repo:'Vathavaran-Variables',url:'https://vathavaran-variable.vercel.app/'},
@@ -46,7 +48,7 @@ export default function Remake(){
  const visibleProjects=projects.slice(projectPage*4,projectPage*4+4);
  function changeProjectPage(){setProjectPage(page=>1-page)}
  function replay(){window.scrollTo({top:0,behavior:'instant'});if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){setRefresh('loading');setIntro(true)}}
- useLayoutEffect(()=>{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){setRefresh('loading');setIntro(true)}},[]);
+ useLayoutEffect(()=>{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&documentIntroPending){setRefresh('loading');setIntro(true)}documentIntroPending=false},[]);
  return <div className="notebook" data-refresh={refresh}><a href="#notebook-main" className="nb-skip">Skip to content</a>
  {intro&&<PortfolioIntro onReveal={()=>setRefresh('revealing')} onComplete={()=>{setIntro(false);setRefresh('done')}}/>}
  <div className="nb-refresh-content" inert={intro?true:undefined}>
