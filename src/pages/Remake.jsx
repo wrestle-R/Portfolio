@@ -3,6 +3,7 @@ import {ArrowUpRight, BookOpen, Code2, Github, Instagram, Moon, RotateCcw, Shuff
 import {useTheme} from '../context/ThemeContext';
 import {getGitHubContributions} from '../lib/github-api';
 import Contact from '../components/Contact';
+import ContributionCalendar from '../components/ContributionCalendar';
 import PortfolioIntro from '../components/intro/PortfolioIntro';
 import './remake.css';
 const projects=[
@@ -24,7 +25,7 @@ function Activity(){
  const [result,setResult]=useState(null);
  useEffect(()=>{const controller=new AbortController();getGitHubContributions('wrestle-R',{signal:controller.signal}).then(setResult).catch(()=>{if(!controller.signal.aborted)setResult({kind:'error'})});return()=>controller.abort()},[]);
  const days=result?.contributions;
- return <section className="nb-activity" aria-label="GitHub activity"><div className="nb-section-top"><h2>Life in commits</h2><a href="https://github.com/wrestle-R">@wrestle-R <ArrowUpRight size={13}/></a></div>{days?<><div className="nb-calendar" aria-label="Contribution calendar, oldest to newest">{days.slice(-364).map(d=><span key={d.date} title={`${d.date}: ${d.count} contributions`} data-level={d.count===0?0:d.count<3?1:d.count<6?2:d.count<9?3:4}/>)}</div><div className="nb-calendar-foot"><span>{days.reduce((n,d)=>n+d.count,0).toLocaleString()} contributions in the loaded period</span><span>Less <i data-level="0"/><i data-level="2"/><i data-level="4"/> More</span></div></>:<p className="nb-muted" role="status">{result?'The contribution calendar is unavailable. You can still visit my GitHub.':'Loading the real contribution calendar…'}</p>}</section>
+ return <section className="nb-activity" aria-label="GitHub activity"><div className="nb-section-top"><h2>Life in commits</h2><a href="https://github.com/wrestle-R">@wrestle-R <ArrowUpRight size={13}/></a></div>{days?<><ContributionCalendar days={days.slice(-364)}/><div className="nb-calendar-foot"><span>{days.reduce((n,d)=>n+d.count,0).toLocaleString()} contributions in the loaded period</span><span>Less <i data-level="0"/><i data-level="2"/><i data-level="4"/> More</span></div></>:<p className="nb-muted" role="status">{result?'The contribution calendar is unavailable. You can still visit my GitHub.':'Loading the real contribution calendar…'}</p>}</section>
 }
 export default function Remake(){
  const {theme,toggleTheme}=useTheme();
