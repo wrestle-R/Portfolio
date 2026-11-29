@@ -10,6 +10,8 @@ export default function PortfolioIntro({ onReveal, onComplete }) {
   callbacks.current = { onReveal, onComplete };
 
   useLayoutEffect(() => {
+    // The intro now covers the page, so the pre-JavaScript gate can safely open.
+    document.documentElement.removeAttribute('data-intro-pending');
     const locateLogo = () => {
       const logo = document.querySelector('.nb-mark');
       if (!logo) return;

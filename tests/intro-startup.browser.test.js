@@ -1,0 +1,116 @@
+// Run `npx playwright install chromium --only-shell` once, then `npm run test:intro`.
+import assert from 'node:assert/strict';
+import { before, after, test } from 'node:test';
+import { chromium } from 'playwright';
+import { preview } from 'vite';
+
+let server, browser;
+const origin = 'http://127.0.0.1:4175';
+before(async () => {
+  server = await preview({ preview: { host: '127.0.0.1', port: 4175, strictPort: true }, logLevel: 'silent' });
+  browser = await chromium.launch({ headless: true });
+});
+after(async () => {
+  await browser?.close();
+  if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()));
+});
+
+async function holdBundle(page) {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route('**/assets/*.js', async route => {
+    await gate;
+    await route.continue().catch(() => {}); // The page may close during test cleanup.
+  });
+  return release;
+}
+async function contentVisibility(page) {
+  return page.locator('.nb-hero-copy').evaluate(node => getComputedStyle(node).visibility);
+}
+
+for (const width of [390, 1440]) for (const colorScheme of ['light', 'dark']) {
+  test(`${width}px ${colorScheme}: no portfolio flash before intro, including reload`, async () => {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme });
+    const page = await context.newPage();
+    let release = await holdBundle(page);
+    try {
+      await page.goto(origin, { waitUntil: 'commit' });
+      await page.waitForSelector('.nb-hero-copy', { state: 'attached' });
+      assert.equal(await contentVisibility(page), 'hidden', 'prerendered portfolio must be hidden while the bundle loads');
+      assert.equal(await page.locator('.portfolio-intro').count(), 0, 'React has not mounted the intro yet');
+      release();
+      await page.waitForSelector('.portfolio-intro');
+      assert.equal(await contentVisibility(page), 'hidden', 'the intro must take over without exposing the page');
+      assert.equal(await page.locator('html[data-intro-pending]').count(), 0);
+      await page.waitForSelector('.portfolio-intro', { state: 'detached' });
+      assert.equal(await contentVisibility(page), 'visible', 'the existing intro must finish and reveal the page');
+
+      await page.unroute('**/assets/*.js');
+      release = await holdBundle(page);
+      await page.reload({ waitUntil: 'commit' });
+      await page.waitForSelector('.nb-hero-copy', { state: 'attached' });
+      assert.equal(await contentVisibility(page), 'hidden', 'a reload must also be gated before React starts');
+      release();
+      await page.waitForSelector('.portfolio-intro');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('.portfolio-intro', { state: 'detached' });
+      assert.equal(await contentVisibility(page), 'visible', 'Escape must still reveal the page');
+
+      const timeOrigin = await page.evaluate(() => performance.timeOrigin);
+      await page.locator('.nb-nav nav a[href="#projects"]').click();
+      await page.waitForURL('**/#projects');
+      await page.goBack();
+      await page.waitForSelector('.nb-hero-copy');
+      assert.equal(await page.evaluate(() => performance.timeOrigin), timeOrigin, 'section navigation must stay in the same document');
+      assert.equal(await page.locator('.portfolio-intro').count(), 0, 'client navigation must not replay the intro');
+      assert.equal(await contentVisibility(page), 'visible');
+    } finally { release(); await context.close(); }
+  });
+}
+
+test('reduced motion shows the homepage even while JavaScript loads', async () => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  const release = await holdBundle(page);
+  try {
+    await page.goto(origin, { waitUntil: 'commit' });
+    await page.waitForSelector('.nb-hero-copy');
+    assert.equal(await contentVisibility(page), 'visible');
+    assert.equal(await page.locator('html[data-intro-pending]').count(), 0);
+    release();
+    await page.waitForSelector('.portfolio-pond[data-ready=true]');
+    assert.equal(await page.locator('.portfolio-intro').count(), 0);
+  } finally { release(); await context.close(); }
+});
+
+test('a direct resume visit is never gated', async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const release = await holdBundle(page);
+  try {
+    await page.goto(`${origin}/resume`, { waitUntil: 'commit' });
+    await page.waitForSelector('h1');
+    assert.equal(await page.locator('html[data-intro-pending]').count(), 0);
+    assert.equal(await page.locator('h1').evaluate(node => getComputedStyle(node).visibility), 'visible');
+  } finally { release(); await context.close(); }
+});
+
+test('the prerendered portfolio remains visible without JavaScript', async () => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto(origin);
+    assert.equal(await contentVisibility(page), 'visible');
+  } finally { await context.close(); }
+});
+
+test('a failed app bundle releases the gate and exposes the static portfolio', async () => {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await page.route('**/assets/*.js', route => route.abort());
+    await page.goto(origin);
+    assert.equal(await contentVisibility(page), 'visible');
+    assert.equal(await page.locator('html[data-intro-pending]').count(), 0);
+  } finally { await context.close(); }
+});

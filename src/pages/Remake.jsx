@@ -75,7 +75,7 @@ export default function Remake(){
   event.preventDefault();setExpandedImage(image);
  }
  function replay(){window.scrollTo({top:0,behavior:'instant'});if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){setRefresh('loading');setIntro(true)}}
- useLayoutEffect(()=>{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&documentIntroPending){setRefresh('loading');setIntro(true)}documentIntroPending=false},[]);
+ useLayoutEffect(()=>{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.removeAttribute('data-intro-pending')}else if(documentIntroPending){setRefresh('loading');setIntro(true)}documentIntroPending=false},[]);
  return <div className="notebook" data-refresh={refresh}><a href="#notebook-main" className="nb-skip">Skip to content</a>
  <KoiPond/>
  {expandedImage&&<PortfolioImageViewer image={expandedImage} onClose={()=>setExpandedImage(null)}/>}

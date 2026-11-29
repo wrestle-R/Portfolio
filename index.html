@@ -5,6 +5,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
+      // Gate the prerendered homepage before its first paint, including slow bundle loads.
+      if (location.pathname === '/' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.setAttribute('data-intro-pending', '');
+        // Capture module load failures, including when Vite rewrites the entry script.
+        document.addEventListener('error', (event) => {
+          if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
+            document.documentElement.removeAttribute('data-intro-pending');
+          }
+        }, true);
+      }
+    </script>
+    <script>
       (() => {
         let theme;
         try {
@@ -29,6 +41,15 @@
         overflow-x: hidden;
         width: 100%;
       }
+      html[data-intro-pending] #root { visibility: hidden; }
+      html[data-intro-pending]::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 1001;
+        background: #f7f7f2;
+      }
+      html[data-theme='dark'][data-intro-pending]::before { background: #0d0e11; }
     </style>
     <script defer src="https://admin-rdp.vercel.app/tracker.js"></script>
   </head>
