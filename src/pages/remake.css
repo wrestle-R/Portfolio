@@ -23,3 +23,7 @@
 
 .nb-experience{position:relative}
 .nb-rail-arch{left:calc(100% + 65px);top:45px}
+
+.nb-skills{margin-top:20px;padding-top:16px;border-top:1px dashed var(--nb-line)}
+.notebook .nb-skills h3{font:600 24px/1.2 Caveat,cursive;margin-bottom:10px}
+.nb-skills>a{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:6px 10px;border:1px solid var(--nb-line);border-radius:7px;background:var(--nb-surface);font-size:11px}
