@@ -7,9 +7,9 @@
 .nb-calendar-wrap{position:relative}
 .nb-calendar>span{cursor:default}
 .nb-calendar>span:is(:hover,:focus-visible){outline:2px solid var(--nb-ink);outline-offset:-2px}
-.nb-calendar-tooltip{position:absolute;z-index:20;pointer-events:none;transform:translate(-50%,-100%);width:210px;padding:10px 14px;border:1px solid var(--nb-line);border-radius:8px;background:var(--nb-surface);color:var(--nb-ink);box-shadow:0 4px 18px #0002;text-align:center;font:11px/1.5 Inter,Arial,sans-serif}
+.nb-calendar-tooltip{position:absolute;z-index:20;pointer-events:none;transform:translate(-50%,-100%);width:144px;padding:6px 8px;border:1px solid var(--nb-line);border-radius:5px;background:var(--nb-surface);color:var(--nb-ink);box-shadow:0 3px 10px #0002;text-align:center;font:10px/1.4 Inter,Arial,sans-serif}
 .nb-calendar-tooltip strong,.nb-calendar-tooltip span{display:block}
-.nb-calendar-tooltip span{margin-top:2px;color:var(--nb-muted);font-size:10px}
+.nb-calendar-tooltip span{margin-top:1px;color:var(--nb-muted);font-size:9px}
 .nb-calendar-tooltip-below{transform:translate(-50%,0)}
 
 /* One destination covers each project; its source remains a separate link. */

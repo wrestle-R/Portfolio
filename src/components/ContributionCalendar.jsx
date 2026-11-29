@@ -26,8 +26,8 @@ export default function ContributionCalendar({days}) {
     const below = rect.top < 80;
     setActive({
       index,
-      left: Math.max(110, Math.min(bounds.width - 110, rect.left - bounds.left + rect.width / 2)),
-      top: (below ? rect.bottom + 10 : rect.top - 10) - bounds.top,
+      left: Math.max(77, Math.min(bounds.width - 77, rect.left - bounds.left + rect.width / 2)),
+      top: (below ? rect.bottom + 8 : rect.top - 8) - bounds.top,
       below,
     });
   }
