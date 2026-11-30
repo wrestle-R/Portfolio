@@ -2,7 +2,7 @@ const TAU = Math.PI * 2;
 
 export function paintPondWater(ctx, { width, height, origin, time, fish, ripples, gridInk, dark, reduced }) {
   const top = -origin.top;
-  const nearby = fish.filter(f => f.y > top - 150 && f.y < top + height + 150);
+  const nearby = fish.filter(f => f.visibility > 0 && f.y > top - 150 && f.y < top + height + 150);
   ctx.save();
   ctx.translate(origin.left, origin.top);
   ctx.fillStyle = gridInk;
@@ -15,17 +15,17 @@ export function paintPondWater(ctx, { width, height, origin, time, fish, ripples
           const vx = x - f.x, vy = y - f.y, squared = vx * vx + vy * vy;
           if (squared < 1 || squared > 19600) continue;
           const distance = Math.sqrt(squared);
-          const flutter = Math.sin(distance * .085 - f.phase) * Math.exp(-squared / 6200) * 1.8;
+          const flutter = Math.sin(distance * .085 - f.phase) * Math.exp(-squared / 6200) * 2.6 * f.visibility;
           dx += vx / distance * flutter; dy += vy / distance * flutter;
         }
         for (const ripple of ripples) {
           const age = time - ripple.born;
           const vx = x - ripple.x, vy = y - ripple.y;
-          const radius = age * (ripple.touch ? 34 : 36);
+          const radius = ripple.touch ? 6 + age * 48 : 9 + age * 26;
           const squared = vx * vx + vy * vy;
           if (squared < 1 || squared > (radius + 35) ** 2 || squared < Math.max(0, radius - 35) ** 2) continue;
           const distance = Math.sqrt(squared);
-          const wave = Math.exp(-(((distance - radius) / 16) ** 2)) * (1 - age / ripple.life) * 1.4 * ripple.strength;
+          const wave = Math.exp(-(((distance - radius) / 16) ** 2)) * (1 - age / ripple.life) * 2.8 * ripple.strength;
           dx += vx / distance * wave; dy += vy / distance * wave;
         }
       }
@@ -38,19 +38,25 @@ export function paintPondWater(ctx, { width, height, origin, time, fish, ripples
     const age = time - ripple.born, fade = Math.max(0, 1 - age / ripple.life);
     if (!fade || ripple.y < top - 300 || ripple.y > top + height + 300) continue;
     ctx.save(); ctx.translate(ripple.x, ripple.y);
-    ctx.strokeStyle = dark ? '#c5bdac' : '#83897d';
+    ctx.strokeStyle = dark ? '#c5d6d6' : '#586f73';
     if (ripple.touch) {
-      const radius = 6 + age * 34;
-      ctx.globalAlpha = fade ** 1.6 * ripple.strength * .13;
-      ctx.lineWidth = .8;
-      ctx.beginPath(); ctx.ellipse(0, 0, radius, radius * .86, 0, 0, TAU); ctx.stroke();
+      const radius = 6 + age * 48;
+      ctx.globalAlpha = fade ** 1.45 * ripple.strength * .5;
+      ctx.lineWidth = 1.35;
+      ctx.beginPath(); ctx.ellipse(0, 0, radius, radius * .88, 0, 0, TAU); ctx.stroke();
+      const echo = radius - 12;
+      if (echo > 0) {
+        ctx.globalAlpha = fade * Math.min(1, echo / 12) * ripple.strength * .30;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.ellipse(0, 0, echo, echo * .88, 0, 0, TAU); ctx.stroke();
+      }
     } else {
       ctx.rotate(ripple.angle);
       const radius = 9 + age * 26;
-      ctx.globalAlpha = fade ** 1.5 * .10;
-      ctx.lineWidth = .85;
+      ctx.globalAlpha = fade ** 1.2 * Math.min(1, age / .12) * ripple.strength * .39;
+      ctx.lineWidth = 1.2;
       for (const side of [-1, 1]) {
-        ctx.beginPath(); ctx.ellipse(0, side * 4, radius, radius * .53, side * .17, Math.PI * .58, Math.PI * 1.42); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(-age * 8, side * (5 + age * 4), radius, radius * .54, side * .27, Math.PI * .59, Math.PI * 1.41); ctx.stroke();
       }
     }
     ctx.restore();

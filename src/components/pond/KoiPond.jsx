@@ -23,6 +23,6 @@ export default function KoiPond() {
 
   return <div ref={pond} className="portfolio-pond" aria-hidden="true">
     <canvas className="pond-water" />
-    {[0, 1].map(n => <span key={n} className="pond-swimmer"><canvas className="pond-fish" /></span>)}
+    {[0, 1, 2].map(n => <span key={n} className="pond-swimmer"><canvas className="pond-fish" /></span>)}
   </div>;
 }
