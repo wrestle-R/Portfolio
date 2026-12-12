@@ -1,4 +1,4 @@
-import { makeFishSprite, paintFish } from './pond-fish';
+import { followSpine, makeFishSprite, paintFish } from './pond-fish';
 import { paintPondWater } from './pond-water';
 
 const TAU = Math.PI * 2;
@@ -23,43 +23,62 @@ export function createPondScene(root, image) {
   const ctx = water.getContext('2d');
   const viewport = window.visualViewport;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const sprite = makeFishSprite(image);
   const pointers = new Map();
-  const protectedText = new Set();
   let width = notebook.clientWidth, height = notebook.offsetHeight;
   let dpr = Math.min(devicePixelRatio || 1, 2);
-  let frame = 0, previous = null, time = 0, textClock = 0, waterClock = 0;
+  let frame = 0, previous = null, time = 0, waterClock = 0;
   let dirty = true, layoutDirty = true, destroyed = false;
-  let fragments = [], ripples = [], gridInk = '', dark = false;
+  let fragments = [], viewTop = 0, ripples = [], gridInk = '', paper = '', dark = false;
+  const leadFromLeft = width > 960 && Math.random() < .5;
   const fish = [...root.querySelectorAll('.pond-swimmer')].map((node, index) => {
     const canvas = node.firstElementChild;
     const temperament = temperaments[index];
-    const entryAt = index * .55;
+    const fromLeft = index === 0 ? leadFromLeft : !leadFromLeft;
+    const angle = fromLeft ? 0 : Math.PI;
+    const entryAt = index * .85;
     node.dataset.personality = temperament.name;
-    return { node, canvas, context: canvas.getContext('2d'), sprite, temperament,
-      x: width * [.22, .78, .75][index], y: null, band: index, top: 0, bottom: height,
-      entryAt, visibility: motion.matches ? 1 : 0,
-      angle: [.18, Math.PI + .13, Math.PI - .24][index], turnRate: 0,
-      cruise: temperament.cruise, speed: [20, 24, 21][index],
-      size: [1, .88, .94][index], phase: random(0, TAU), seed: random(0, 100),
-      goalX: width * [.7, .32, .35][index], goalY: 0,
+    return { node, canvas, context: canvas.getContext('2d'), temperament,
+      sprite: makeFishSprite(image, temperament.name),
+      fromLeft, x: fromLeft ? -38 : width + 38, y: null, band: index, top: 0, bottom: height,
+      entryAt, entering: !motion.matches, visibility: motion.matches ? 1 : 0,
+      angle, turnRate: 0, spine: new Float32Array(14).fill(angle),
+      cruise: temperament.cruise, speed: temperament.cruise,
+      size: [1.04, .81, .96][index], phase: random(0, TAU), seed: random(0, 100),
+      goalX: width * (fromLeft ? .7 : .3), goalY: 0,
       decideAt: entryAt + random(3, 7), pace: 1, alert: 0, rippleAt: entryAt + .25,
       mood: 'explore', moodAt: entryAt, moodUntil: entryAt + random(2, 4),
       effort: [.35, .6, .45][index],
       wander: 0, wanderTarget: random(-.5, .5), wanderAt: random(1, 3),
-      bend: 0, friend: null,
+      friend: null,
     };
   });
 
-  function clearText() {
-    protectedText.forEach(node => node.classList.remove('pond-text-clear'));
-    protectedText.clear();
+  function scaleOf(f) {
+    return f.size * (width < 600 ? .8 : 1);
+  }
+
+  // Test the whole approach, so the nose and tail both clear the nearest line.
+  function placeFish(f) {
+    const left = f.fromLeft;
+    const span = f.bottom - f.top;
+    const target = f.top + Math.min(span * (f.band === 1 ? .78 : .26), 260) + f.seed * .6 - 30;
+    const edge = Math.min(width * .43, 154);
+    const nearby = fragments.filter(r => left ? r.x < edge : r.x + r.width > width - edge);
+    let best = -Infinity;
+    for (let y = f.top; y <= Math.min(f.bottom, target + 180); y += 6) {
+      let clearance = 46;
+      for (const r of nearby) clearance = Math.min(clearance, Math.max(r.y - y, y - r.y - r.height));
+      const score = clearance - Math.abs(y - target) * .07;
+      if (score > best) { f.y = y; best = score; }
+    }
+    f.goalY = clamp(f.y + (left ? 28 : -25), f.top, f.bottom);
+    if (!f.entering) f.x = left ? 88 : width - 88;
   }
 
   function resizeFishCanvases() {
     // Keep the koi sharp when browser zoom or pinch zoom enlarges the canvas.
     const scale = Math.min((devicePixelRatio || 1) * (viewport?.scale || 1), 5);
-    const canvasWidth = Math.round(160 * scale), canvasHeight = Math.round(100 * scale);
+    const canvasWidth = Math.round(160 * scale), canvasHeight = Math.round(168 * scale);
     for (const f of fish) {
       if (f.canvas.width === canvasWidth && f.canvas.height === canvasHeight) continue;
       f.canvas.width = canvasWidth;
@@ -74,6 +93,7 @@ export function createPondScene(root, image) {
     width = notebook.clientWidth; height = notebook.offsetHeight;
     dpr = Math.min(devicePixelRatio || 1, 2);
     const origin = notebook.getBoundingClientRect();
+    viewTop = -origin.top;
     const projects = notebook.querySelector('#projects').getBoundingClientRect();
     const projectsTop = projects.top - origin.top;
     const projectsBottom = projects.bottom - origin.top;
@@ -81,22 +101,24 @@ export function createPondScene(root, image) {
     for (const f of fish) {
       // Keep the entire fish clear of Projects, including the tail during a turn.
       const aboveProjects = f.band < 2;
-      f.top = aboveProjects ? Math.min(bannerBottom + 55, projectsTop - 86) : projectsBottom + 86;
+      f.top = aboveProjects ? Math.min(bannerBottom + 41, projectsTop - 86) : projectsBottom + 86;
       f.bottom = aboveProjects ? projectsTop - 86 : height - 86;
-      if (f.y === null) {
-        const span = f.bottom - f.top;
-        f.y = f.top + (aboveProjects ? span * [.27, .76][f.band] : Math.min(145, span * .28));
-        f.goalY = f.y + (f.band === 1 ? -25 : 28);
-      }
+      if (f.y === null) continue;
       f.goalY = clamp(f.goalY, f.top, f.bottom);
-      f.x = clamp(f.x * width / oldWidth, 48, width - 48);
+      if (f.entering) {
+        if (!f.fromLeft) f.x += width - oldWidth;
+      } else {
+        f.x = clamp(f.x * width / oldWidth, 35, width - 35);
+      }
       f.goalX = clamp(f.goalX * width / oldWidth, 55, width - 55);
       f.y = clamp(f.y, f.top, f.bottom);
     }
     resizeFishCanvases();
-    water.width = Math.ceil(innerWidth * dpr); water.height = Math.ceil(innerHeight * dpr);
+    const w = Math.ceil(innerWidth * dpr), h = Math.ceil(innerHeight * dpr);
+    if (water.width !== w || water.height !== h) { water.width = w; water.height = h; }
     gridInk = getComputedStyle(notebook).getPropertyValue('--nb-grid').trim();
     dark = document.documentElement.dataset.theme === 'dark';
+    paper = getComputedStyle(notebook).getPropertyValue('--nb-bg').trim();
     const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
     const boxes = [];
     let text;
@@ -105,11 +127,16 @@ export function createPondScene(root, image) {
       if (!text.textContent.trim() || parent.closest(`button,input,textarea,svg,script,style,[aria-hidden=true],.sr-only,${opaque}`)) continue;
       const range = document.createRange(); range.selectNodeContents(text);
       for (const rect of range.getClientRects()) {
-        if (rect.width > 3 && rect.height > 3) boxes.push({ node: parent, x: rect.left - origin.left, y: rect.top - origin.top, width: rect.width, height: rect.height });
+        if (rect.width > 3 && rect.height > 3) boxes.push({ x: rect.left - origin.left, y: rect.top - origin.top, width: rect.width, height: rect.height });
       }
     }
+    for (const node of content.querySelectorAll('.nb-avatar,.nb-stack > div,.nb-calendar')) {
+      const rect = node.getBoundingClientRect();
+      boxes.push({ x: rect.left - origin.left, y: rect.top - origin.top, width: rect.width, height: rect.height });
+    }
     fragments = boxes;
-    clearText();
+    // Fonts and live content can move the gap before a swimmer arrives.
+    for (const f of fish) if (f.y === null || f.entering || motion.matches) placeFish(f);
     layoutDirty = false; dirty = true;
   }
 
@@ -120,8 +147,22 @@ export function createPondScene(root, image) {
   }
 
   function updateFish(f, dt) {
-    if (time < f.entryAt) return;
-    f.visibility = Math.max(f.visibility, ease(clamp((time - f.entryAt) / 1.45, 0, 1)));
+    if (f.entering) {
+      if (!inView(f)) { f.entryAt += dt; return; }
+      // Cruise through the edge, easing out of the first strong tail strokes.
+      const age = time - f.entryAt;
+      if (age < 0) return;
+      const burst = Math.max(0, 1 - age / 2.4);
+      f.visibility = ease(Math.min(1, age / .55));
+      f.speed = f.cruise + 76 * burst ** 2;
+      f.x += Math.cos(f.angle) * f.speed * dt;
+      f.phase += dt * TAU * (1 + burst * .55);
+      if (age < 2.4) return;
+      f.moodAt = time;
+      f.moodUntil = time + random(2, 4);
+      f.decideAt = time + random(2, 5);
+      f.entering = false;
+    }
     const personality = f.temperament;
     if (time > f.moodUntil) {
       const choice = Math.random();
@@ -186,88 +227,105 @@ export function createPondScene(root, image) {
     }
     // Look ahead into the margins so fish turn before hitting a hard boundary.
     const margin = width < 600 ? 62 : 100;
-    const lookAhead = 65 + f.speed * .65;
+    const lookAhead = 78 + f.speed * .65;
     const aheadX = f.x + Math.cos(f.angle) * lookAhead, aheadY = f.y + Math.sin(f.angle) * lookAhead;
     if (aheadX < margin) dx += (margin - aheadX) / 38;
     if (aheadX > width - margin) dx -= (aheadX - width + margin) / 38;
     if (aheadY < f.top + 55) dy += (f.top + 55 - aheadY) / 45;
     if (aheadY > f.bottom - 55) dy -= (aheadY - f.bottom + 55) / 45;
     const error = angleDelta(Math.atan2(dy, dx) - f.angle);
-    const turnLimit = personality.turn + f.alert * .35;
+    // Keep a minimum turn radius even while coasting.
+    const turnLimit = Math.min(personality.turn + f.alert * .35, f.speed / (58 * scaleOf(f)));
     // Ease the angular acceleration as well as the angle. No constant-rate pivots.
     const desiredTurn = turnLimit * Math.tanh(error * 1.5);
     f.turnRate = approach(f.turnRate, desiredTurn, 3.8, dt);
     f.angle += f.turnRate * dt;
-    // Start curling into the next heading while carrying the current turn through the tail.
-    f.bend = approach(f.bend, desiredTurn * .6 + f.turnRate * .4, 6, dt);
     const age = time - f.moodAt;
     const drive = f.mood === 'scoot' ? .85 + Math.exp(-age * 1.8) * 1.15
       : f.mood === 'coast' ? .38 : f.mood === 'follow' ? 1.22 : .83;
     const effort = f.mood === 'coast' ? .12 : f.mood === 'scoot' ? .6 + Math.exp(-age * 2) : .55;
     f.effort = approach(f.effort, effort + f.alert * .7, 3, dt);
     const stroke = Math.max(0, Math.sin(f.phase)) ** 4;
-    const targetSpeed = f.cruise * (width < 600 ? .82 : 1) * f.pace * drive * (1 + stroke * .22) * (1 + f.alert * .9) / (1 + Math.abs(f.turnRate) * .18);
+    const cruiseSpeed = f.cruise * (width < 600 ? .82 : 1) * f.pace * drive * (1 + stroke * .22) * (1 + f.alert * .9) / (1 + Math.abs(f.turnRate) * .18);
+    const targetSpeed = Math.max(cruiseSpeed, Math.min(1, Math.abs(error)) * 29 * scaleOf(f));
     f.speed = approach(f.speed, targetSpeed, targetSpeed > f.speed ? 3.2 : 1.2, dt);
     f.x = clamp(f.x + Math.cos(f.angle) * f.speed * dt, 35, width - 35);
     f.y = clamp(f.y + Math.sin(f.angle) * f.speed * dt, f.top, f.bottom);
+    followSpine(f, f.speed * dt / scaleOf(f));
     f.phase += dt * TAU * (.35 + f.effort * 1.15);
     f.alert = Math.max(0, f.alert - dt * .65);
-    if (time > f.rippleAt) {
-      const tailDistance = 48 * f.size * (width < 600 ? .85 : 1);
-      addRipple(f.x - Math.cos(f.angle) * tailDistance, f.y - Math.sin(f.angle) * tailDistance, false, .72 + f.visibility * .28, f.angle);
+    if (time > f.rippleAt && inView(f)) {
+      const trailing = f.spine[5], tailDistance = 57 * scaleOf(f);
+      addRipple(f.x - Math.cos(trailing) * tailDistance, f.y - Math.sin(trailing) * tailDistance, false, f.visibility, f.spine[10]);
       f.rippleAt = time + random(.67, .88);
     }
   }
 
+  function inView(f) {
+    return f.y > viewTop - 150 && f.y < viewTop + innerHeight + 150;
+  }
+
   function drawFish(f) {
-    f.node.style.opacity = f.visibility.toFixed(3);
-    const size = f.size * (width < 600 ? .85 : 1);
-    f.node.style.transform = `translate(${f.x.toFixed(3)}px,${f.y.toFixed(3)}px) rotate(${f.angle.toFixed(5)}rad) scale(${size})`;
-    if (!f.visibility) return;
+    const visible = inView(f);
+    const size = scaleOf(f);
+    if (visible || dirty) {
+      f.node.style.transform = `translate(${f.x.toFixed(3)}px,${f.y.toFixed(3)}px) rotate(${f.angle.toFixed(5)}rad) scale(${size})`;
+    }
+    if (!visible || !f.visibility) {
+      if (f.node.style.opacity !== '0') f.node.style.opacity = '0';
+      return;
+    }
+    // Submerge behind type, including the trailing half of the body.
+    const cx = f.x - Math.cos(f.angle) * 20 * size;
+    const cy = f.y - Math.sin(f.angle) * 20 * size;
+    const rx = (23 + 34 * Math.abs(Math.cos(f.angle))) * size;
+    const ry = (23 + 34 * Math.abs(Math.sin(f.angle))) * size;
+    let clearance = 14;
+    for (const r of fragments) {
+      const dy = Math.max(r.y - cy, cy - r.y - r.height) - ry;
+      if (dy >= clearance) continue;
+      const dx = Math.max(r.x - cx, cx - r.x - r.width) - rx;
+      clearance = Math.min(clearance, Math.max(dx, dy));
+    }
+    const depth = ease(clamp((clearance + 10) / 24, 0, 1));
+    f.node.style.opacity = (f.visibility * (.1 + depth * .9)).toFixed(3);
     const context = f.context;
-    context.setTransform(f.canvas.width / 160, 0, 0, f.canvas.height / 100, 0, 0);
-    context.clearRect(0, 0, 160, 100);
-    context.translate(94, 50);
+    context.setTransform(f.canvas.width / 160, 0, 0, f.canvas.height / 168, 0, 0);
+    context.clearRect(0, 0, 160, 168);
+    context.translate(94, 84);
     paintFish(context, f, motion.matches ? 0 : .16 + f.effort * .34 + f.alert * .16);
   }
 
-  function updateText() {
-    const active = new Set();
-    for (const rect of fragments) {
-      if (fish.some(f => f.visibility > .1 && Math.abs(f.x - rect.x - rect.width / 2) < rect.width / 2 + 85 * f.size && Math.abs(f.y - rect.y - rect.height / 2) < rect.height / 2 + 60 * f.size)) active.add(rect.node);
-    }
-    protectedText.forEach(node => { if (!active.has(node)) { node.classList.remove('pond-text-clear'); protectedText.delete(node); } });
-    active.forEach(node => { if (!protectedText.has(node)) { node.classList.add('pond-text-clear'); protectedText.add(node); } });
-  }
-
   function draw() {
-    // Water has its own clock; expensive dot drawing never caps the fish's frame rate.
-    if (dirty || waterClock >= 1 / 30) {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
-      paintPondWater(ctx, { width, height: innerHeight, origin: notebook.getBoundingClientRect(), time, fish, ripples, gridInk, dark, reduced: motion.matches });
+    if (dirty || (waterClock >= 1 / 30 && (ripples.length || fish.some(inView)))) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      if (!motion.matches) paintPondWater(ctx, { width, height: innerHeight, top: viewTop, time, fish, ripples, gridInk, paper, dark });
       waterClock %= 1 / 30;
     }
     fish.forEach(drawFish);
-    if (dirty || textClock > .06) { updateText(); textClock = 0; }
     dirty = false;
   }
 
   function tick(now) {
-    if (destroyed) return;
-    frame = requestAnimationFrame(tick);
+    frame = 0;
+    if (destroyed || document.hidden) return;
     const dt = previous === null ? 1 / 60 : clamp((now - previous) / 1000, 0, .05);
     previous = now;
-    if (document.hidden) return;
     if (layoutDirty) measure();
-    const running = !motion.matches;
-    if (running) {
-      time += dt; textClock += dt; waterClock += dt;
+    else if (dirty) viewTop = -notebook.getBoundingClientRect().top;
+    if (!motion.matches && (fish.some(inView) || ripples.length)) {
+      time += dt; waterClock += dt;
+      const previousCount = ripples.length;
       ripples = ripples.filter(r => time - r.born < r.life);
+      if (previousCount && !ripples.length) dirty = true;
       pointers.forEach((p, id) => { if (time - p.updated > (p.down ? 8 : 2)) pointers.delete(id); });
       fish.forEach(f => updateFish(f, dt));
+      frame = requestAnimationFrame(tick);
+    } else {
+      previous = null;
     }
-    // No frame cap: poses and positions update on every display frame.
-    if (running || dirty) draw();
+    draw();
   }
 
   function inputAllowed(event) {
@@ -283,6 +341,7 @@ export function createPondScene(root, image) {
     if (p.x < 0 || p.x > width || p.y < 0 || p.y > height) return;
     pointers.set(event.pointerId, { ...p, down: true, updated: time, trailAt: time, trailX: p.x, trailY: p.y });
     addRipple(p.x, p.y, true);
+    markDirty();
   }
   function onMove(event) {
     if (!inputAllowed(event)) return;
@@ -302,18 +361,25 @@ export function createPondScene(root, image) {
     if (pointer) { pointer.down = false; pointer.updated = time; }
   }
   function clearPointers() { pointers.clear(); }
-  function markDirty() { dirty = true; }
-  function invalidate() { layoutDirty = true; dirty = true; }
+  function markDirty() {
+    dirty = true;
+    if (!frame && !destroyed && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+  function invalidate() { layoutDirty = true; markDirty(); }
+  function onZoom() { resizeFishCanvases(); markDirty(); }
   function onVisibility() { previous = null; clearPointers(); markDirty(); }
   function onMotion() {
-    if (motion.matches) fish.forEach(f => { f.visibility = 1; });
+    if (motion.matches) fish.forEach(f => {
+      f.visibility = 1;
+      if (f.entering) { f.entering = false; placeFish(f); }
+    });
     ripples = []; clearPointers(); markDirty();
   }
   const resize = new ResizeObserver(invalidate); resize.observe(content);
   const appearance = new MutationObserver(invalidate);
   appearance.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   window.addEventListener('resize', invalidate);
-  viewport?.addEventListener('resize', resizeFishCanvases);
+  viewport?.addEventListener('resize', onZoom);
   window.addEventListener('scroll', markDirty, { passive: true });
   window.addEventListener('pointerdown', onDown, { passive: true });
   window.addEventListener('pointermove', onMove, { passive: true });
@@ -325,12 +391,12 @@ export function createPondScene(root, image) {
   void document.fonts.ready.then(() => { if (!destroyed) invalidate(); });
   notebook.classList.add('pond-active');
   measure(); draw(); root.dataset.ready = 'true';
-  frame = requestAnimationFrame(tick);
+  markDirty();
   return {
     destroy() {
-      destroyed = true; cancelAnimationFrame(frame); resize.disconnect(); appearance.disconnect(); clearText();
+      destroyed = true; cancelAnimationFrame(frame); resize.disconnect(); appearance.disconnect();
       window.removeEventListener('resize', invalidate); window.removeEventListener('scroll', markDirty);
-      viewport?.removeEventListener('resize', resizeFishCanvases);
+      viewport?.removeEventListener('resize', onZoom);
       window.removeEventListener('pointerdown', onDown); window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp);
       window.removeEventListener('blur', clearPointers); document.removeEventListener('visibilitychange', onVisibility);

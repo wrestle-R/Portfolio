@@ -44,7 +44,7 @@ export default function LatestWriting() {
   }, []);
 
   return <section className="nb-writing" id="writings">
-    <div className="nb-section-top"><h2>Things I write down</h2><a href={`${blogOrigin}/`}>all posts</a></div>
+    <div className="nb-section-top"><h2>Latest writing</h2><a href={`${blogOrigin}/`}>all posts</a></div>
     <a className="nb-post" href={post.href}>
       <span className="nb-post-symbol" aria-hidden="true">✎</span>
       <div><span className="nb-tiny"><time dateTime={post.date}>{dateFormat.format(new Date(post.date)).toUpperCase()}</time> / LATEST POST</span><h3>{post.title}</h3><p>{post.description}</p></div>

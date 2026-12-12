@@ -10,13 +10,13 @@
 }
 .contact-intro { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-width: 0; }
 .notebook .contact-heading-row h2 { margin-bottom: 6px; }
-.notebook .contact-heading-row p { font-size: 11px; color: var(--nb-muted); }
+.notebook .contact-heading-row p { font-size: 15px; color: var(--nb-muted); }
 .contact-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
-.notebook .contact-links a { display: inline-flex; align-items: center; min-height: 44px; font: 10px monospace; text-decoration: underline; text-decoration-color: var(--nb-line); text-underline-offset: 4px; overflow-wrap: anywhere; }
+.notebook .contact-links a { display: inline-flex; align-items: center; min-height: 44px; font: 13px monospace; text-decoration: underline; text-decoration-color: var(--nb-line); text-underline-offset: 4px; overflow-wrap: anywhere; }
 .notebook .contact-links a:hover { text-decoration-color: var(--nb-accent); }
 .contact-form { display: grid; gap: 12px; min-width: 0; }
 .contact-details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-.contact-label { display: block; margin-bottom: 5px; font: 9px/1.5 monospace; letter-spacing: .02em; color: var(--nb-muted); }
+.contact-label { display: block; margin-bottom: 5px; font: 13px/1.5 monospace; letter-spacing: .02em; color: var(--nb-muted); }
 .notebook .contact-input {
   display: block;
   width: 100%;
@@ -28,7 +28,7 @@
   background: var(--nb-bg);
   color: var(--nb-ink);
   font: inherit;
-  font-size: 11px;
+  font-size: 16px;
   line-height: 1.65;
   transition: border-color .2s, box-shadow .2s;
 }
@@ -38,7 +38,7 @@
 .notebook #contact .contact-message { min-height: 74px; resize: vertical; }
 .notebook #contact .contact-send-sticker { align-self: end; justify-self: end; margin-bottom: 5px; }
 .notebook #contact .send-message-sticker { font: 600 18px/1.2 Caveat, cursive; background: #fffdf6; color: #30382f; }
-.notebook .contact-status { font-size: 11px; color: var(--nb-ink); }
+.notebook .contact-status { font-size: 15px; color: var(--nb-ink); }
 .notebook .contact-status[data-status=error] { color: var(--nb-ink); }
 @media (max-width: 680px) {
   .notebook .contact-panel { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px; }
@@ -48,5 +48,8 @@
   .contact-links { gap: 0 14px; }
   .contact-details { gap: 10px; }
   .notebook #contact .contact-message { min-height: 78px; }
+}
+@media (max-width: 420px) {
+  .contact-details, .notebook #contact .contact-message-row { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .notebook .contact-input { transition: none; } }

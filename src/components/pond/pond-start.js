@@ -1,4 +1,4 @@
-// Wait for the opening content to settle, then give it a quiet second before entry.
+// Wait for the opening content to settle, then let the first swimmer approach.
 export function schedulePondStart(root, start) {
   let timer = 0, stopped = false;
   const page = root.closest('.notebook, .journal-site');
@@ -19,7 +19,7 @@ export function schedulePondStart(root, start) {
     if (!timer) timer = setTimeout(() => {
       if (ready() && root.isConnected) { cleanup(); start(); }
       else { timer = 0; check(); }
-    }, 1000);
+    }, 200);
   };
   const observer = new MutationObserver(check);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-intro-pending', 'data-journal-intro-pending'] });

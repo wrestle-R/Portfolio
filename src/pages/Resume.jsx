@@ -51,7 +51,7 @@ export default function Resume() {
           </a>}
         </section>
       </main>
-      <footer className="nb-footer"><span>running out of excuses ❤️</span><a href="/">back to portfolio</a><span>© {new Date().getFullYear()}</span></footer>
+      <footer className="nb-footer"><span>© {new Date().getFullYear()} Russel Daniel Paul</span><a href="/">Back to portfolio</a></footer>
     </div>
   </div>;
 }

@@ -133,3 +133,37 @@ test('a background arrival waits for the tab to become visible before starting',
     assert.equal(await contentVisibility(page), 'visible');
   } finally { await context.close(); }
 });
+
+for (const width of [390, 1440]) {
+  test(`koi swim in from the edges at ${width}px without appearing over the copy`, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    try {
+      await page.addInitScript(() => {
+        const observer = new MutationObserver(() => {
+          const pond = document.querySelector('.portfolio-pond[data-ready=true]');
+          if (!pond) return;
+          observer.disconnect();
+          window.entryPositions = Array.from(pond.querySelectorAll('.pond-swimmer'), node => {
+            const rect = node.getBoundingClientRect();
+            return rect.left + rect.width / 2;
+          });
+        });
+        observer.observe(document, { subtree: true, attributes: true, attributeFilter: ['data-ready'] });
+      });
+      await page.goto(origin, { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('.portfolio-intro');
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => window.entryPositions);
+      const positions = await page.evaluate(() => window.entryPositions);
+      assert.ok(positions.some(x => x < 0) && positions.some(x => x > width), JSON.stringify(positions));
+      await page.waitForFunction(() => {
+        const first = document.querySelector('.pond-swimmer');
+        const rect = first.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        return x > 40 && x < innerWidth - 40 && Number(getComputedStyle(first).opacity) > .5;
+      }, null, { timeout: 5000 });
+    } finally {
+      await page.close();
+    }
+  });
+}
