@@ -4,21 +4,15 @@ import { createPondScene } from './pond-scene';
 import './koi-pond.css';
 
 export default function KoiPond() {
-  const pond = useRef(null), scene = useRef(null);
+  const pond = useRef(null);
 
   useEffect(() => {
-    let disposed = false;
-    let cancelStart = () => {};
-    const image = new Image();
-    image.src = '/pond/claude-koi.png';
-    void image.decode().then(() => {
-      if (!disposed) {
-        cancelStart = schedulePondStart(pond.current, () => {
-          if (!disposed) scene.current = createPondScene(pond.current, image);
-        });
-      }
-    }).catch(() => { /* Leave the notebook's original dots if the image fails. */ });
-    return () => { disposed = true; cancelStart(); scene.current?.destroy(); scene.current = null; };
+    const root = pond.current;
+    let scene;
+    const cancelStart = schedulePondStart(root, () => {
+      scene = createPondScene(root);
+    });
+    return () => { cancelStart(); scene?.destroy(); };
   }, []);
 
   return <div ref={pond} className="portfolio-pond" aria-hidden="true">

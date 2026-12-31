@@ -1,4 +1,4 @@
-import { followSpine, makeFishSprite, paintFish } from './pond-fish';
+import { createSpine, followSpine, paintFish } from './pond-fish';
 import { paintPondWater } from './pond-water';
 
 const TAU = Math.PI * 2;
@@ -16,7 +16,7 @@ const temperaments = [
 ];
 
 // Fish live in document coordinates. Scrolling changes the camera, never their path.
-export function createPondScene(root, image) {
+export function createPondScene(root) {
   const notebook = root.closest('.notebook');
   const content = notebook.querySelector('.nb-refresh-content');
   const water = root.querySelector('.pond-water');
@@ -33,15 +33,14 @@ export function createPondScene(root, image) {
   const fish = [...root.querySelectorAll('.pond-swimmer')].map((node, index) => {
     const canvas = node.firstElementChild;
     const temperament = temperaments[index];
-    const fromLeft = index === 0 ? leadFromLeft : !leadFromLeft;
+    const fromLeft = index % 2 === 0 ? leadFromLeft : !leadFromLeft;
     const angle = fromLeft ? 0 : Math.PI;
     const entryAt = index * .85;
     node.dataset.personality = temperament.name;
     return { node, canvas, context: canvas.getContext('2d'), temperament,
-      sprite: makeFishSprite(image, temperament.name),
       fromLeft, x: fromLeft ? -38 : width + 38, y: null, band: index, top: 0, bottom: height,
       entryAt, entering: !motion.matches, visibility: motion.matches ? 1 : 0,
-      angle, turnRate: 0, spine: new Float32Array(14).fill(angle),
+      angle, turnRate: 0, spine: createSpine(angle),
       cruise: temperament.cruise, speed: temperament.cruise,
       size: [1.04, .81, .96][index], phase: random(0, TAU), seed: random(0, 100),
       goalX: width * (fromLeft ? .7 : .3), goalY: 0,
@@ -72,13 +71,13 @@ export function createPondScene(root, image) {
       if (score > best) { f.y = y; best = score; }
     }
     f.goalY = clamp(f.y + (left ? 28 : -25), f.top, f.bottom);
-    if (!f.entering) f.x = left ? 88 : width - 88;
+    if (!f.entering) f.x = left ? 122 : width - 122;
   }
 
   function resizeFishCanvases() {
     // Keep the koi sharp when browser zoom or pinch zoom enlarges the canvas.
-    const scale = Math.min((devicePixelRatio || 1) * (viewport?.scale || 1), 5);
-    const canvasWidth = Math.round(160 * scale), canvasHeight = Math.round(168 * scale);
+    const scale = clamp((devicePixelRatio || 1) * (viewport?.scale || 1), 1.5, 4);
+    const canvasWidth = Math.round(224 * scale), canvasHeight = Math.round(224 * scale);
     for (const f of fish) {
       if (f.canvas.width === canvasWidth && f.canvas.height === canvasHeight) continue;
       f.canvas.width = canvasWidth;
@@ -154,7 +153,7 @@ export function createPondScene(root, image) {
       if (age < 0) return;
       const burst = Math.max(0, 1 - age / 2.4);
       f.visibility = ease(Math.min(1, age / .55));
-      f.speed = f.cruise + 76 * burst ** 2;
+      f.speed = f.cruise + 113 * burst ** 2;
       f.x += Math.cos(f.angle) * f.speed * dt;
       f.phase += dt * TAU * (1 + burst * .55);
       if (age < 2.4) return;
@@ -249,14 +248,14 @@ export function createPondScene(root, image) {
     const cruiseSpeed = f.cruise * (width < 600 ? .82 : 1) * f.pace * drive * (1 + stroke * .22) * (1 + f.alert * .9) / (1 + Math.abs(f.turnRate) * .18);
     const targetSpeed = Math.max(cruiseSpeed, Math.min(1, Math.abs(error)) * 29 * scaleOf(f));
     f.speed = approach(f.speed, targetSpeed, targetSpeed > f.speed ? 3.2 : 1.2, dt);
-    f.x = clamp(f.x + Math.cos(f.angle) * f.speed * dt, 35, width - 35);
+    f.x = clamp(f.x + Math.cos(f.angle) * f.speed * dt, 14, width - 14);
     f.y = clamp(f.y + Math.sin(f.angle) * f.speed * dt, f.top, f.bottom);
     followSpine(f, f.speed * dt / scaleOf(f));
     f.phase += dt * TAU * (.35 + f.effort * 1.15);
     f.alert = Math.max(0, f.alert - dt * .65);
     if (time > f.rippleAt && inView(f)) {
-      const trailing = f.spine[5], tailDistance = 57 * scaleOf(f);
-      addRipple(f.x - Math.cos(trailing) * tailDistance, f.y - Math.sin(trailing) * tailDistance, false, f.visibility, f.spine[10]);
+      const trailing = f.spine.headings[5], tailDistance = 72 * scaleOf(f);
+      addRipple(f.x - Math.cos(trailing) * tailDistance, f.y - Math.sin(trailing) * tailDistance, false, f.visibility, f.spine.headings[10]);
       f.rippleAt = time + random(.67, .88);
     }
   }
@@ -276,10 +275,10 @@ export function createPondScene(root, image) {
       return;
     }
     // Submerge behind type, including the trailing half of the body.
-    const cx = f.x - Math.cos(f.angle) * 20 * size;
-    const cy = f.y - Math.sin(f.angle) * 20 * size;
-    const rx = (23 + 34 * Math.abs(Math.cos(f.angle))) * size;
-    const ry = (23 + 34 * Math.abs(Math.sin(f.angle))) * size;
+    const cx = f.x - Math.cos(f.angle) * 49 * size;
+    const cy = f.y - Math.sin(f.angle) * 49 * size;
+    const rx = (20 + 33 * Math.abs(Math.cos(f.angle))) * size;
+    const ry = (20 + 33 * Math.abs(Math.sin(f.angle))) * size;
     let clearance = 14;
     for (const r of fragments) {
       const dy = Math.max(r.y - cy, cy - r.y - r.height) - ry;
@@ -290,10 +289,10 @@ export function createPondScene(root, image) {
     const depth = ease(clamp((clearance + 10) / 24, 0, 1));
     f.node.style.opacity = (f.visibility * (.1 + depth * .9)).toFixed(3);
     const context = f.context;
-    context.setTransform(f.canvas.width / 160, 0, 0, f.canvas.height / 168, 0, 0);
-    context.clearRect(0, 0, 160, 168);
-    context.translate(94, 84);
-    paintFish(context, f, motion.matches ? 0 : .16 + f.effort * .34 + f.alert * .16);
+    context.setTransform(f.canvas.width / 224, 0, 0, f.canvas.height / 224, 0, 0);
+    context.clearRect(0, 0, 224, 224);
+    context.translate(112, 112);
+    paintFish(context, f, motion.matches ? 0 : .24 + f.effort * .42 + f.alert * .16, dark);
   }
 
   function draw() {
