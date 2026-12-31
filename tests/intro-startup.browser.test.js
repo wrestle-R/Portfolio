@@ -155,6 +155,7 @@ for (const width of [390, 1440]) {
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => window.entryPositions);
       const positions = await page.evaluate(() => window.entryPositions);
+      assert.equal(positions.length, 3);
       assert.ok(positions.some(x => x < 0) && positions.some(x => x > width), JSON.stringify(positions));
       await page.waitForFunction(() => {
         const first = document.querySelector('.pond-swimmer');
@@ -167,3 +168,37 @@ for (const width of [390, 1440]) {
     }
   });
 }
+
+test('a tap drops crumbs that disappear when a koi reaches them', async () => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 900 }, hasTouch: true, reducedMotion: 'reduce',
+  });
+  try {
+    await page.goto(origin, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.portfolio-pond[data-ready=true]');
+    const target = { x: 195, y: 452 };
+    const hasCrumbs = ({ x, y }) => {
+      const water = document.querySelector('.pond-water');
+      const pixels = water.getContext('2d').getImageData(x - 18, y - 18, 36, 36).data;
+      // Look for warm flakes on the water, ignoring grey dots and ripples.
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i] - pixels[i + 2] > 70 && pixels[i + 3] > 120) return true;
+      }
+      return false;
+    };
+    await page.touchscreen.tap(target.x, target.y);
+    assert.equal(await page.evaluate(hasCrumbs, target), false, 'reduced motion keeps the water still');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.touchscreen.tap(target.x, target.y);
+    await page.waitForFunction(hasCrumbs, target, { timeout: 1500 });
+    await page.waitForFunction(({ x, y }) =>
+      [...document.querySelectorAll('.pond-swimmer')].some(node => {
+        const rect = node.getBoundingClientRect();
+        return Math.hypot(rect.left + rect.width / 2 - x, rect.top + rect.height / 2 - y) < 14;
+      }), target, { timeout: 5000 });
+    await page.waitForTimeout(120);
+    assert.equal(await page.evaluate(hasCrumbs, target), false, 'the koi ate the flakes');
+  } finally {
+    await page.close();
+  }
+});

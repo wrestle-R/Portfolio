@@ -1,10 +1,10 @@
 const TAU = Math.PI * 2;
 
 // CSS paints the still pond. Only replace dots displaced by a swimmer or wave.
-export function paintPondWater(ctx, { width, height, top, time, fish, ripples, gridInk, paper, dark }) {
+export function paintPondWater(ctx, { width, height, top, time, fish, ripples, food, gridInk, paper, dark }) {
   const nearby = fish.filter(f => f.visibility > 0 && f.y > top - 150 && f.y < top + height + 150);
   const waves = ripples.filter(r => r.y > top - 120 && r.y < top + height + 120);
-  if (!nearby.length && !waves.length) return;
+  if (!nearby.length && !waves.length && !food) return;
   ctx.save();
   ctx.translate(0, -top);
   ctx.fillStyle = paper;
@@ -81,6 +81,37 @@ export function paintPondWater(ctx, { width, height, top, time, fish, ripples, g
         ctx.beginPath(); ctx.ellipse(-age * 8, side * (5 + age * 4), radius, radius * .54, side * .27, Math.PI * .59, Math.PI * 1.41); ctx.stroke();
       }
     }
+    ctx.restore();
+  }
+  if (food) paintCrumbs(ctx, food, time - food.born, dark);
+  ctx.restore();
+}
+
+// A few flakes of different sizes drift apart, then gather at the koi's mouth.
+function paintCrumbs(ctx, food, age, dark) {
+  const spread = (1 - Math.exp(-age * 10)) * Math.min(1, food.distance / 43);
+  ctx.save();
+  ctx.translate(food.x, food.y);
+  ctx.globalAlpha = Math.min(1, food.life - age);
+  for (let i = 0; i < 6; i++) {
+    const angle = i * 2.4 + age * .24;
+    const radius = (i * 2.8 + age * 1.2) * spread;
+    ctx.save();
+    ctx.translate(Math.cos(angle) * radius, Math.sin(angle) * radius * .82);
+    ctx.rotate(angle);
+    const size = 1 - i * .085;
+    ctx.scale(size, size);
+    ctx.beginPath();
+    ctx.moveTo(-3, -1);
+    ctx.quadraticCurveTo(-2, -4, 2, -2);
+    ctx.quadraticCurveTo(5, 1, 1, 3);
+    ctx.quadraticCurveTo(-3, 3, -3, -1);
+    ctx.fillStyle = dark ? '#ffbf61' : '#dd8a25';
+    ctx.fill();
+    ctx.strokeStyle = dark ? '#ffe4a8' : '#8c4615';
+    ctx.stroke();
+    ctx.fillStyle = '#fff2bd';
+    ctx.fillRect(-1.5, -1.6, 2, 1.3);
     ctx.restore();
   }
   ctx.restore();

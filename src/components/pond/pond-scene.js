@@ -7,7 +7,7 @@ const random = (low, high) => low + Math.random() * (high - low);
 const ease = value => value * value * (3 - 2 * value);
 const angleDelta = value => Math.atan2(Math.sin(value), Math.cos(value));
 const approach = (value, target, rate, dt) => value + (target - value) * (1 - Math.exp(-rate * dt));
-const controls = 'a,button,input,textarea,select,[contenteditable=true],[role=dialog]';
+const controls = 'a,button,input,textarea,select,label,[role=button],[contenteditable=true],[role=dialog]';
 const opaque = '.nb-banner,.nb-project,.nb-win-grid,.nb-contact,.nb-object,.nb-avatar,.nb-post,.nb-stack > div';
 const temperaments = [
   { name: 'calm', cruise: 24, turn: .86, curiosity: .6, comfort: 90, startle: .55, moods: [.35, .40, .92] },
@@ -29,6 +29,7 @@ export function createPondScene(root) {
   let frame = 0, previous = null, time = 0, waterClock = 0;
   let dirty = true, layoutDirty = true, destroyed = false;
   let fragments = [], viewTop = 0, ripples = [], gridInk = '', paper = '', dark = false;
+  let food = null;
   const leadFromLeft = width > 960 && Math.random() < .5;
   const fish = [...root.querySelectorAll('.pond-swimmer')].map((node, index) => {
     const canvas = node.firstElementChild;
@@ -48,7 +49,7 @@ export function createPondScene(root) {
       mood: 'explore', moodAt: entryAt, moodUntil: entryAt + random(2, 4),
       effort: [.35, .6, .45][index],
       wander: 0, wanderTarget: random(-.5, .5), wanderAt: random(1, 3),
-      friend: null,
+      friend: null, returning: false,
     };
   });
 
@@ -90,6 +91,7 @@ export function createPondScene(root) {
   function measure() {
     const oldWidth = width;
     width = notebook.clientWidth; height = notebook.offsetHeight;
+    if (oldWidth !== width) food = null;
     dpr = Math.min(devicePixelRatio || 1, 2);
     const origin = notebook.getBoundingClientRect();
     viewTop = -origin.top;
@@ -110,7 +112,7 @@ export function createPondScene(root) {
         f.x = clamp(f.x * width / oldWidth, 35, width - 35);
       }
       f.goalX = clamp(f.goalX * width / oldWidth, 55, width - 55);
-      f.y = clamp(f.y, f.top, f.bottom);
+      if (!f.returning) f.y = clamp(f.y, f.top, f.bottom);
     }
     resizeFishCanvases();
     const w = Math.ceil(innerWidth * dpr), h = Math.ceil(innerHeight * dpr);
@@ -145,7 +147,58 @@ export function createPondScene(root) {
     dirty = true;
   }
 
+  function feed(point) {
+    const distance = f => Math.hypot(point.x - f.x, point.y - f.y);
+    const nearest = fish.reduce((a, b) => distance(a) < distance(b) ? a : b);
+    const gap = distance(nearest);
+    food = { ...point, born: time, life: Math.max(6, gap / 210 + 3), distance: gap, swimmer: nearest };
+    // The selected fish can leave its usual stretch of water to eat.
+    nearest.entering = false;
+    nearest.returning = true;
+    markDirty();
+  }
+
+  function seekFood(f, dt) {
+    const dx = food.x - f.x, dy = food.y - f.y;
+    const distance = Math.hypot(dx, dy);
+    food.distance = distance;
+    const size = scaleOf(f);
+    if (distance < 10) {
+      f.visibility = 1;
+      addRipple(food.x, food.y, true, .52);
+      food = null;
+      f.mood = 'coast';
+      f.moodAt = time;
+      f.moodUntil = time + 1.2;
+      f.decideAt = time;
+      f.turnRate = 0;
+      return;
+    }
+
+    // Slow for a reversal. Accelerate once the mouth faces the food.
+    const error = angleDelta(Math.atan2(dy, dx) - f.angle);
+    const alignment = Math.max(0, Math.cos(error));
+    const speed = Math.min(300, 28 + distance * 2) * alignment ** 3;
+    f.speed = approach(f.speed, 22 + speed, speed > f.speed ? 5 : 17, dt);
+    f.turnRate = approach(f.turnRate, clamp(error * 6, -4.3, 4.3), 14, dt);
+    const turn = f.turnRate * dt;
+    const travel = Math.min(f.speed * dt, distance);
+    const heading = f.angle + turn / 2;
+    f.angle += turn;
+    f.x += Math.cos(heading) * travel;
+    f.y += Math.sin(heading) * travel;
+    f.phase += dt * (6 + Math.min(9, f.speed / 20));
+    f.effort = approach(f.effort, .84, 5, dt);
+    followSpine(f, Math.max(travel / size, Math.abs(turn) * 27));
+  }
+
   function updateFish(f, dt) {
+    // Finish surfacing even if a second tap sends another fish after the crumbs.
+    if (!f.entering && f.visibility < 1) f.visibility = Math.min(1, f.visibility + dt * 3);
+    if (food?.swimmer === f) {
+      seekFood(f, dt);
+      return;
+    }
     if (f.entering) {
       if (!inView(f)) { f.entryAt += dt; return; }
       // Cruise through the edge, easing out of the first strong tail strokes.
@@ -163,6 +216,7 @@ export function createPondScene(root) {
       f.entering = false;
     }
     const personality = f.temperament;
+    if (f.returning && f.y >= f.top && f.y <= f.bottom) f.returning = false;
     if (time > f.moodUntil) {
       const choice = Math.random();
       const [explore, scoot, coast] = personality.moods;
@@ -249,7 +303,8 @@ export function createPondScene(root) {
     const targetSpeed = Math.max(cruiseSpeed, Math.min(1, Math.abs(error)) * 29 * scaleOf(f));
     f.speed = approach(f.speed, targetSpeed, targetSpeed > f.speed ? 3.2 : 1.2, dt);
     f.x = clamp(f.x + Math.cos(f.angle) * f.speed * dt, 14, width - 14);
-    f.y = clamp(f.y + Math.sin(f.angle) * f.speed * dt, f.top, f.bottom);
+    f.y += Math.sin(f.angle) * f.speed * dt;
+    if (!f.returning) f.y = clamp(f.y, f.top, f.bottom);
     followSpine(f, f.speed * dt / scaleOf(f));
     f.phase += dt * TAU * (.35 + f.effort * 1.15);
     f.alert = Math.max(0, f.alert - dt * .65);
@@ -274,32 +329,36 @@ export function createPondScene(root) {
       if (f.node.style.opacity !== '0') f.node.style.opacity = '0';
       return;
     }
-    // Submerge behind type, including the trailing half of the body.
-    const cx = f.x - Math.cos(f.angle) * 49 * size;
-    const cy = f.y - Math.sin(f.angle) * 49 * size;
-    const rx = (20 + 33 * Math.abs(Math.cos(f.angle))) * size;
-    const ry = (20 + 33 * Math.abs(Math.sin(f.angle))) * size;
-    let clearance = 14;
-    for (const r of fragments) {
-      const dy = Math.max(r.y - cy, cy - r.y - r.height) - ry;
-      if (dy >= clearance) continue;
-      const dx = Math.max(r.x - cx, cx - r.x - r.width) - rx;
-      clearance = Math.min(clearance, Math.max(dx, dy));
-    }
-    const depth = ease(clamp((clearance + 10) / 24, 0, 1));
-    f.node.style.opacity = (f.visibility * (.1 + depth * .9)).toFixed(3);
     const context = f.context;
     context.setTransform(f.canvas.width / 224, 0, 0, f.canvas.height / 224, 0, 0);
     context.clearRect(0, 0, 224, 224);
     context.translate(112, 112);
     paintFish(context, f, motion.matches ? 0 : .24 + f.effort * .42 + f.alert * .16, dark);
+
+    // Follow the actual curve through a feeding turn. A tail brushing a
+    // line of type should barely dim the head in open water.
+    const cos = Math.cos(f.angle) * size, sin = Math.sin(f.angle) * size;
+    let shade = 0;
+    for (const r of fragments) {
+      if (r.y > f.y + 115 || r.y + r.height < f.y - 115 ||
+          r.x > f.x + 115 || r.x + r.width < f.x - 115) continue;
+      for (let i = 8; i < f.spine.points.length; i += 13) {
+        const p = f.spine.points[i];
+        const x = f.x + p.x * cos - p.y * sin;
+        const y = f.y + p.x * sin + p.y * cos;
+        const gap = Math.max(r.x - x, x - r.x - r.width, r.y - y, y - r.y - r.height);
+        const overlap = ease(clamp((p.width * size + 9 - gap) / 15, 0, 1));
+        shade = Math.max(shade, overlap * (i < 48 ? .87 : .57));
+      }
+    }
+    f.node.style.opacity = (f.visibility * (1 - shade)).toFixed(3);
   }
 
   function draw() {
-    if (dirty || (waterClock >= 1 / 30 && (ripples.length || fish.some(inView)))) {
+    if (dirty || (waterClock >= 1 / 30 && (food || ripples.length || fish.some(inView)))) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, innerWidth, innerHeight);
-      if (!motion.matches) paintPondWater(ctx, { width, height: innerHeight, top: viewTop, time, fish, ripples, gridInk, paper, dark });
+      if (!motion.matches) paintPondWater(ctx, { width, height: innerHeight, top: viewTop, time, fish, ripples, food, gridInk, paper, dark });
       waterClock %= 1 / 30;
     }
     fish.forEach(drawFish);
@@ -313,8 +372,9 @@ export function createPondScene(root) {
     previous = now;
     if (layoutDirty) measure();
     else if (dirty) viewTop = -notebook.getBoundingClientRect().top;
-    if (!motion.matches && (fish.some(inView) || ripples.length)) {
+    if (!motion.matches && (food || fish.some(inView) || ripples.length)) {
       time += dt; waterClock += dt;
+      if (food && time - food.born >= food.life) { food = null; dirty = true; }
       const previousCount = ripples.length;
       ripples = ripples.filter(r => time - r.born < r.life);
       if (previousCount && !ripples.length) dirty = true;
@@ -338,7 +398,7 @@ export function createPondScene(root) {
     if (!inputAllowed(event) || (event.pointerType === 'mouse' && event.button !== 0)) return;
     const p = point(event);
     if (p.x < 0 || p.x > width || p.y < 0 || p.y > height) return;
-    pointers.set(event.pointerId, { ...p, down: true, updated: time, trailAt: time, trailX: p.x, trailY: p.y });
+    pointers.set(event.pointerId, { ...p, tap: p, down: true, updated: time, trailAt: time, trailX: p.x, trailY: p.y });
     addRipple(p.x, p.y, true);
     markDirty();
   }
@@ -348,6 +408,7 @@ export function createPondScene(root) {
     if (!existing && event.pointerType !== 'mouse') return;
     const p = point(event);
     const pointer = existing || { down: false, trailAt: time, trailX: p.x, trailY: p.y };
+    if (pointer.tap && Math.hypot(p.x - pointer.tap.x, p.y - pointer.tap.y) > 9) pointer.tap = null;
     if (pointer.down && time - pointer.trailAt > .16 && Math.hypot(p.x - pointer.trailX, p.y - pointer.trailY) > 28) {
       addRipple(p.x, p.y, true, .35);
       pointer.trailAt = time; pointer.trailX = p.x; pointer.trailY = p.y;
@@ -357,7 +418,12 @@ export function createPondScene(root) {
   }
   function onUp(event) {
     const pointer = pointers.get(event.pointerId);
-    if (pointer) { pointer.down = false; pointer.updated = time; }
+    if (!pointer) return;
+    const tap = pointer.tap;
+    pointers.delete(event.pointerId);
+    if (!tap || event.type !== 'pointerup' || !inputAllowed(event) || window.getSelection()?.isCollapsed === false) return;
+    const p = point(event);
+    if (Math.hypot(p.x - tap.x, p.y - tap.y) <= 9) feed(p);
   }
   function clearPointers() { pointers.clear(); }
   function markDirty() {
@@ -372,7 +438,7 @@ export function createPondScene(root) {
       f.visibility = 1;
       if (f.entering) { f.entering = false; placeFish(f); }
     });
-    ripples = []; clearPointers(); markDirty();
+    food = null; ripples = []; clearPointers(); markDirty();
   }
   const resize = new ResizeObserver(invalidate); resize.observe(content);
   const appearance = new MutationObserver(invalidate);
