@@ -169,7 +169,7 @@ for (const width of [390, 1440]) {
   });
 }
 
-test('a tap drops crumbs that disappear when a koi reaches them', async () => {
+test('two koi race for a tap and only the first to the crumbs grows', async () => {
   const page = await browser.newPage({
     viewport: { width: 390, height: 900 }, hasTouch: true, reducedMotion: 'reduce',
   });
@@ -188,6 +188,16 @@ test('a tap drops crumbs that disappear when a koi reaches them', async () => {
     };
     await page.touchscreen.tap(target.x, target.y);
     assert.equal(await page.evaluate(hasCrumbs, target), false, 'reduced motion keeps the water still');
+    const swimmers = () => page.locator('.pond-swimmer').evaluateAll((nodes, point) =>
+      nodes.map(node => {
+        const pose = new DOMMatrix(getComputedStyle(node).transform);
+        return {
+          size: Math.hypot(pose.a, pose.b),
+          distance: Math.hypot(pose.e - point.x, pose.f - point.y),
+        };
+      }), target);
+    const start = await swimmers();
+    assert.equal(new Set(start.map(f => f.size.toFixed(2))).size, 3);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.touchscreen.tap(target.x, target.y);
     await page.waitForFunction(hasCrumbs, target, { timeout: 1500 });
@@ -196,8 +206,46 @@ test('a tap drops crumbs that disappear when a koi reaches them', async () => {
         const rect = node.getBoundingClientRect();
         return Math.hypot(rect.left + rect.width / 2 - x, rect.top + rect.height / 2 - y) < 14;
       }), target, { timeout: 5000 });
-    await page.waitForTimeout(120);
+    const finish = await swimmers();
+    assert.equal(finish.filter((f, i) => f.distance < start[i].distance * .75).length, 2);
+    await page.waitForTimeout(600);
     assert.equal(await page.evaluate(hasCrumbs, target), false, 'the koi ate the flakes');
+    const after = await swimmers();
+    const grew = after.map((f, i) => f.size / start[i].size > 1.05);
+    assert.equal(grew.filter(Boolean).length, 1);
+    assert.ok(finish[grew.indexOf(true)].distance < 20, 'winner reached the food');
+  } finally {
+    await page.close();
+  }
+});
+
+test('a koi stops growing after five meals', async () => {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce',
+  });
+  try {
+    await page.goto(origin, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.portfolio-pond[data-ready=true]');
+    const koi = page.locator('.pond-swimmer').first();
+    const pose = () => koi.evaluate(node => {
+      const m = new DOMMatrix(getComputedStyle(node).transform);
+      return { x: m.e, y: m.f, size: Math.hypot(m.a, m.b) };
+    });
+    const start = await pose();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    // Feed at the mouth while this fish is still in the open margin.
+    for (let meal = 1; meal <= 6; meal++) {
+      const { x, y } = await pose();
+      await page.mouse.click(x, y);
+      if (meal <= 5) {
+        await page.waitForFunction(minimum => {
+          const m = new DOMMatrix(getComputedStyle(document.querySelector('.pond-swimmer')).transform);
+          return Math.hypot(m.a, m.b) >= minimum;
+        }, start.size * (1 + meal * .08 - .04), { timeout: 2000 });
+      }
+    }
+    await page.waitForTimeout(900);
+    assert.ok(Math.abs((await pose()).size / start.size - 1.4) < .01);
   } finally {
     await page.close();
   }
