@@ -2,11 +2,10 @@ import React from "react";
 import { BLOG_URL } from "../lib/domain-utils";
 
 const latestBlogPost = {
-  title: "Yhprum's Law",
-  publishedAt: "2026-08-31",
-  excerpt:
-    "This is probably going to be one of my longer blogs. I've had a lot of things I wanted to write about over the past few months.",
-  slug: "yhprums-law",
+  title: "The Plot Thickens",
+  publishedAt: "2026-12-31",
+  excerpt: "December, romcoms, football and a new year.",
+  slug: "the-plot-thickens",
 };
 
 const LatestBlog = () => {

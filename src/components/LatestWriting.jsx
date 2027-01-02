@@ -2,10 +2,10 @@ import {useEffect, useState} from 'react';
 
 const blogOrigin = 'https://blogs.russel.is-a.dev';
 const fallback = {
-  title: 'We fell in code in October',
-  date: '2026-11-18T00:00:00Z',
-  href: `${blogOrigin}/blog/we-fell-in-code-in-october/`,
-  description: 'A month of projects, a hackathon and life in the village.',
+  title: 'The Plot Thickens',
+  date: '2026-12-31T00:00:00Z',
+  href: `${blogOrigin}/blog/the-plot-thickens/`,
+  description: 'December, romcoms, football and a new year.',
 };
 const dateFormat = new Intl.DateTimeFormat('en-US', {month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'});
 
